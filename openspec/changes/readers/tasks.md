@@ -14,9 +14,9 @@
 
 ## 3. Seed data
 
-- [ ] 3.1 Idempotent `db/seeds.rb`: 3 readers and 5 books. Verify: a spec runs the seed twice (`Rails.application.load_seed`) and counts stay at 3 readers and 5 books; `bin/rails db:seed` works on the development database.
+- [x] 3.1 Idempotent `db/seeds.rb`: 3 readers and 5 books. Verify: a spec runs the seed twice (`Rails.application.load_seed`) and counts stay at 3 readers and 5 books; `bin/rails db:seed` works on the development database.
 
 ## 4. Docs and wrap-up
 
-- [ ] 4.1 Update IMP-002 in `docs/improvements.md` (card number part done in this change, books part remains). Verify: the entry reads accurately.
-- [ ] 4.2 Run the full suite and linters. Verify: `bin/ci` passes.
+- [x] 4.1 Update IMP-002 in `docs/improvements.md` (card number part done in this change, books part remains). Verify: the entry reads accurately.
+- [x] 4.2 Run the full suite and linters. Verify: `bin/ci` passes.
