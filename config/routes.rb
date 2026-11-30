@@ -5,6 +5,11 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  resources :books, only: %i[index show create destroy]
+
+  # Targets of config.exceptions_app: Rails re-dispatches failed requests to /<status>.
+  match "/:status", to: "errors#show", via: :all, constraints: { status: /\d{3}/ }
+
   # Defines the root path route ("/")
   # root "posts#index"
 end
