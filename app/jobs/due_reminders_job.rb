@@ -15,6 +15,8 @@ class DueRemindersJob < ApplicationJob
         # with_lock reloads the row: skip it if it was returned or reminded meanwhile.
         next unless Borrowing.public_send(scope, today).exists?(candidate.id)
 
+        # Delivery happens while the row lock is held. That is harmless with local log
+        # delivery; real SMTP would call for a claim-then-send pattern instead.
         ReminderMailer.public_send(mail, candidate).deliver_now
         candidate.update!(sent_column => Time.current)
       end

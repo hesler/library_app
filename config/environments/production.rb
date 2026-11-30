@@ -50,9 +50,8 @@ Rails.application.configure do
   # Reminders are only written to the log (see LogDelivery); no real email is sent.
   config.action_mailer.delivery_method = :log
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # Raise on failed delivery so DueRemindersJob does not mark the reminder sent.
+  config.action_mailer.raise_delivery_errors = true
 
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }

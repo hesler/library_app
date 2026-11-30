@@ -130,17 +130,35 @@ RSpec.describe DueRemindersJob do
     expect(mails.size).to eq(1)
   end
 
-  it "writes the reminder payload to the log" do
-    borrowing = borrow
-    io = StringIO.new
-    allow(Rails).to receive(:logger).and_return(ActiveSupport::Logger.new(io))
-    original = ReminderMailer.delivery_method
-    ReminderMailer.delivery_method = :log
-    begin
-      run_job_on(27)
+  context "with log delivery" do
+    around do |example|
+      original = ReminderMailer.delivery_method
+      ReminderMailer.delivery_method = :log
+      example.run
     ensure
       ReminderMailer.delivery_method = original
     end
+
+    it "writes the reminder payload to the log" do
+    borrowing = borrow
+    io = StringIO.new
+    allow(Rails).to receive(:logger).and_return(ActiveSupport::Logger.new(io))
+    run_job_on(27)
     expect(io.string).to include(borrowing.reader.email, "is due on 2026-03-31", borrowing.book.title)
+    end
+
+    it "leaves the sent timestamp unset when logging fails, and retries next run" do
+      borrowing = borrow
+      allow_any_instance_of(LogDelivery).to receive(:deliver!).and_raise(IOError, "disk full")
+      expect { run_job_on(27) }.not_to raise_error
+      expect(borrowing.reload.before_due_reminder_sent_at).to be_nil
+
+      allow_any_instance_of(LogDelivery).to receive(:deliver!).and_call_original
+      io = StringIO.new
+      allow(Rails).to receive(:logger).and_return(ActiveSupport::Logger.new(io))
+      run_job_on(28)
+      expect(borrowing.reload.before_due_reminder_sent_at).not_to be_nil
+      expect(io.string).to include(borrowing.reader.email)
+    end
   end
 end

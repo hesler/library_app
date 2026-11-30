@@ -29,8 +29,8 @@ Rails.application.configure do
   # Reminders are only written to the log (see LogDelivery); no real email is sent.
   config.action_mailer.delivery_method = :log
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Raise on failed delivery so DueRemindersJob does not mark the reminder sent.
+  config.action_mailer.raise_delivery_errors = true
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false

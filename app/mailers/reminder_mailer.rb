@@ -8,7 +8,7 @@ class ReminderMailer < ApplicationMailer
   def due(borrowing)
     @borrowing = borrowing
     @due_today = borrowing.due_on == Date.current
-    subject = @due_today ? "is due today" : "was due on #{borrowing.due_on}"
-    mail to: borrowing.reader.email, subject: "\"#{borrowing.book.title}\" #{subject}"
+    status_phrase = @due_today ? "is due today" : "was due on #{borrowing.due_on}"
+    mail to: borrowing.reader.email, subject: "\"#{borrowing.book.title}\" #{status_phrase}"
   end
 end
