@@ -2,13 +2,13 @@
 
 ## 1. Project conventions
 
-- [ ] 1.1 Configure UUID as the default primary key type for generators (`config.generators`) and document the convention in `docs/architecture.md`. Verify: a generated migration contains `id: :uuid`, and `bin/ci` stays green.
+- [x] 1.1 Configure UUID as the default primary key type for generators (`config.generators`) and document the convention in `docs/architecture.md`. Verify: a generated migration contains `id: :uuid`, and `bin/ci` stays green.
 
 ## 2. Book model
 
-- [ ] 2.1 Generate the `books` migration and `Book` model (`serial_number`, `title`, `author`, NOT NULL, unique index on `serial_number`). Verify: `bin/rails db:migrate` runs and `db/schema.rb` shows the table with a uuid primary key and the index.
-- [ ] 2.2 Model specs and validations for serial number (six digits, unique), title and author presence, and `Book#status` returning `available`. Verify: `bin/rspec spec/models/book_spec.rb` is green (written first, red before the code).
-- [ ] 2.3 Add a `Book` factory with unique serial numbers. Verify: `build(:book)` is valid in the model spec.
+- [x] 2.1 Generate the `books` migration and `Book` model (`serial_number`, `title`, `author`, NOT NULL, unique index on `serial_number`). Verify: `bin/rails db:migrate` runs and `db/schema.rb` shows the table with a uuid primary key and the index.
+- [x] 2.2 Model specs and validations for serial number (six digits, unique), title and author presence, and `Book#status` returning `available`. Verify: `bin/rspec spec/models/book_spec.rb` is green (written first, red before the code).
+- [x] 2.3 Add a `Book` factory with unique serial numbers. Verify: `build(:book)` is valid in the model spec.
 
 ## 3. Error handling
 
