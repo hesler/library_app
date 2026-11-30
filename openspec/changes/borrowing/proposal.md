@@ -25,7 +25,7 @@ The library needs to know which books are out, who has them and since when. Staf
 ## Impact
 
 - New table `borrowings` (UUID primary key, foreign keys to books and readers, partial unique index for one open borrowing per book).
-- New service objects `Books::Borrow` and `Books::Return`, new `BorrowingsController` actions, changes to `Book`, `BooksController` and the book JSON.
+- New service objects `Books::Borrow` and `Books::Return`, new `BooksController` actions (`borrow`, `return_book`), changes to `Book`, `BooksController` and the book JSON.
 - New error codes: `book_already_borrowed`, `book_not_borrowed`, `book_borrowed` (409), `reader_not_found` (404).
 - No new gems.
 

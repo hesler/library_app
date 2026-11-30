@@ -14,7 +14,7 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
 
 ## Layout
 
-- `app/models`: validations, associations, scopes (`Book.borrowed`, `Borrowing.open`).
+- `app/models`: validations, associations, scopes (`Borrowing.open`).
 - `app/services`: `Books::Borrow`, `Books::Return` (one public `call`, run under `book.with_lock`, raise domain errors defined in `app/services/books.rb`). `BooksController` maps them to JSON errors with `rescue_from`.
 - `Book#current_borrowing` (`has_one` open borrowing) drives `status` and the `current_borrowing` JSON; `GET /books` preloads it with the reader, `GET /books/:id` adds the full `borrowings` history (newest first).
 - Deleting a book takes the same row lock and is refused with `Books::Borrowed` while a borrowing is open; for a returned book the history goes with it (database cascade).

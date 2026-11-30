@@ -4,7 +4,9 @@ class Borrowing < ApplicationRecord
   belongs_to :book
   belongs_to :reader
 
-  before_create :set_due_on
+  validates :borrowed_at, presence: true
+
+  before_validation :set_due_on, on: :create
 
   scope :open, -> { where(returned_at: nil) }
 
@@ -15,6 +17,6 @@ class Borrowing < ApplicationRecord
   private
 
   def set_due_on
-    self.due_on ||= borrowed_at.to_date + LOAN_PERIOD.in_days.to_i if borrowed_at
+    self.due_on ||= (borrowed_at + LOAN_PERIOD).to_date if borrowed_at
   end
 end

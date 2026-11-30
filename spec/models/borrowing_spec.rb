@@ -19,6 +19,13 @@ RSpec.describe Borrowing do
     expect(borrowing.due_on).to eq(Date.new(2026, 2, 14))
   end
 
+  it "requires borrowed_at" do
+    borrowing = build(:borrowing, borrowed_at: nil)
+
+    expect(borrowing).not_to be_valid
+    expect(borrowing.errors[:borrowed_at]).to be_present
+  end
+
   describe ".open" do
     it "returns only borrowings that are not returned" do
       open = create(:borrowing)
@@ -33,7 +40,7 @@ RSpec.describe Borrowing do
       book = create(:book)
       create(:borrowing, book: book)
 
-      expect { build(:borrowing, book: book).save!(validate: false) }
+      expect { build(:borrowing, book: book, due_on: Date.current).save!(validate: false) }
         .to raise_error(ActiveRecord::RecordNotUnique)
     end
 
