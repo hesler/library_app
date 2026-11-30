@@ -1,0 +1,102 @@
+# Spec Delta
+
+## Purpose
+Staff register the readers of the library and look them up. A reader is identified by a system-assigned UUID and, for library purposes, by a unique six-digit library card number and a unique email address.
+
+## ADDED Requirements
+
+### Requirement: Register a reader
+The API SHALL allow staff to register a reader by providing a six-digit library card number, a full name and an email address. The card number MUST be unique and consist of exactly six digits (leading zeros allowed). The full name MUST NOT be blank. The email MUST be a valid address and unique regardless of letter case. The email SHALL be stored trimmed and lowercased. The `id` SHALL be a UUID assigned by the system; a client-supplied `id` MUST be ignored.
+
+#### Scenario: Reader is registered
+- **GIVEN** no reader with card number `100001` exists
+- **WHEN** staff send `POST /readers` with card number `100001`, full name `Anna Nowak` and email `anna@example.com`
+- **THEN** the response status is 201
+- **AND** the body contains the reader's `id` (a UUID), `card_number`, `full_name` and `email`
+
+#### Scenario: Email is normalized
+- **WHEN** staff send `POST /readers` with email `  Anna@Example.COM `
+- **THEN** the response status is 201
+- **AND** the returned `email` is `anna@example.com`
+
+#### Scenario: Card number is already taken
+- **GIVEN** a reader with card number `100001` exists
+- **WHEN** staff send `POST /readers` with card number `100001`
+- **THEN** the response status is 422
+- **AND** the error code is `validation_failed`
+- **AND** `details.card_number` describes the problem
+
+#### Scenario: Email is already taken
+- **GIVEN** a reader with email `anna@example.com` exists
+- **WHEN** staff send `POST /readers` with email `ANNA@example.com`
+- **THEN** the response status is 422
+- **AND** the error code is `validation_failed`
+- **AND** `details.email` describes the problem
+
+#### Scenario: Card number has the wrong format
+- **WHEN** staff send `POST /readers` with card number `12345` (five digits) or `12a456`
+- **THEN** the response status is 422
+- **AND** the error code is `validation_failed`
+- **AND** `details.card_number` describes the problem
+
+#### Scenario: Email is not a valid address
+- **WHEN** staff send `POST /readers` with email `not-an-email`
+- **THEN** the response status is 422
+- **AND** the error code is `validation_failed`
+- **AND** `details.email` describes the problem
+
+#### Scenario: Full name or email is missing
+- **WHEN** staff send `POST /readers` without a full name or with a blank email
+- **THEN** the response status is 422
+- **AND** the error code is `validation_failed`
+- **AND** `details` names each invalid field
+
+#### Scenario: Request body is missing
+- **WHEN** staff send `POST /readers` with an empty body
+- **THEN** the response status is 400
+- **AND** the error code is `bad_request`
+
+#### Scenario: Client-supplied id is ignored
+- **WHEN** staff send `POST /readers` with an `id` in the body
+- **THEN** the created reader has a system-generated `id` different from the supplied one
+
+### Requirement: List readers
+The API SHALL return all readers on `GET /readers`, each with its `id`, `card_number`, `full_name` and `email`, ordered by card number.
+
+#### Scenario: Readers are listed
+- **GIVEN** readers with card numbers `100200` and `100100` exist
+- **WHEN** staff send `GET /readers`
+- **THEN** the response status is 200
+- **AND** the body is a JSON array with the reader `100100` first and `100200` second
+
+#### Scenario: No readers exist
+- **GIVEN** no readers are registered
+- **WHEN** staff send `GET /readers`
+- **THEN** the response status is 200 and the body is an empty JSON array
+
+### Requirement: Show a reader
+The API SHALL return a single reader on `GET /readers/:id`. An `id` that does not exist or is not a valid UUID SHALL be treated as unknown.
+
+#### Scenario: Reader is found
+- **GIVEN** a reader exists
+- **WHEN** staff send `GET /readers/:id`
+- **THEN** the response status is 200
+- **AND** the body contains the reader's `id`, `card_number`, `full_name` and `email`
+
+#### Scenario: Reader is not found
+- **WHEN** staff send `GET /readers/:id` for an id that does not exist, or `GET /readers/not-a-uuid`
+- **THEN** the response status is 404
+- **AND** the error code is `not_found`
+
+### Requirement: Demo data
+Running the seed task SHALL create three readers and a few books so that the borrowing scenarios can be tried right after startup. Running it repeatedly MUST NOT create duplicates or fail.
+
+#### Scenario: Seeding an empty database
+- **GIVEN** an empty database
+- **WHEN** the seed task runs
+- **THEN** `GET /readers` returns three readers and `GET /books` returns at least three books, all available
+
+#### Scenario: Seeding twice
+- **GIVEN** the seed task has already run
+- **WHEN** the seed task runs again
+- **THEN** the number of readers and books is unchanged and no error is raised

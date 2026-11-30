@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   resources :books, only: %i[index show create destroy]
+  resources :readers, only: %i[index show create]
 
   # Targets of config.exceptions_app: Rails re-dispatches failed requests to /<status>.
   match "/:status", to: "errors#show", via: :all, constraints: { status: /\d{3}/ }

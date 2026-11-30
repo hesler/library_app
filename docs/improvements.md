@@ -18,20 +18,20 @@ How entries get here: during `/deliver`, review findings that are not fixed in t
 
 ## Entries
 
-## IMP-001: Paginate `GET /books`
+## IMP-001: Paginate `GET /books` and `GET /readers`
 - Status: open
-- Source: `books-crud`, review-quality (minor)
-- Why: the list is unbounded, so a large catalog produces a huge response and loads every row into memory.
-- Idea: `page` / `per_page` params with a maximum cap (or keyset pagination on `serial_number`); describe it in the `books` spec.
-- Touches: books
+- Source: `books-crud`, `readers`, review-quality (minor)
+- Why: the book and reader lists are unbounded, so a large catalog or reader base produces a huge response and loads every row into memory.
+- Idea: `page` / `per_page` params with a maximum cap (or keyset pagination on `serial_number` / `card_number`); describe it in the `books` and `readers` specs.
+- Touches: books, readers
 - Size: S
 
 ## IMP-002: Database check constraint for the serial number format
-- Status: open
+- Status: open (partly done: reader card numbers)
 - Source: `books-crud`, review-quality (minor)
 - Why: the six-digit format is validated only in the model, so `insert_all` or `update_column` can store invalid values.
-- Idea: `check_constraint "serial_number ~ '^[0-9]{6}$'"` in a migration; the same applies to reader card numbers in the `readers` change.
-- Touches: books, readers
+- Idea: `check_constraint "serial_number ~ '^[0-9]{6}$'"` in a migration. The reader card number constraint was done in the `readers` change; only the books `serial_number` part remains.
+- Touches: books
 - Size: S
 
 ## IMP-003: Length limits for title and author
