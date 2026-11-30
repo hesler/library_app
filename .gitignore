@@ -67,3 +67,12 @@ yarn-debug.log*
 /storage/*
 !/storage/.keep
 /public/uploads
+
+.idea/*
+
+# Ignore key files for decrypting credentials and more.
+/config/*.key
+
+
+# Confidential recruitment brief, keep local
+/recruitment_task.pdf

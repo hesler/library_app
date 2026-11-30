@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Project: Library App, a small Rails 8.1 API (PostgreSQL, Solid Queue, RSpec) for library staff.
+  It tracks books, readers and borrowings and sends due-date email reminders. It is a recruitment task
+  (see recruitment_task.pdf), so keep the design simple and idiomatic.
+  Read AGENTS.md and docs/architecture.md before proposing anything.
+  Language: English. All artifacts must be written in English.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Specs describe externally observable behavior (HTTP requests/responses, emails), not implementation details.
+  Capabilities: books, readers, borrowing, due-reminders, delivery.
+
+rules:
+  proposal:
+    - State which capability(ies) the change touches
+    - Always state what is out of scope
+    - Keep proposals under 500 words
+  specs:
+    - Every requirement needs at least one scenario in Given/When/Then form
+    - Use the ubiquitous language: book, reader, library card number, serial number, borrowing, due date
+    - Include HTTP status codes and error codes for failure scenarios
+  design:
+    - Name the models, services, jobs, mailers and endpoints involved
+    - Keep it minimal; justify any abstraction beyond model + controller + service
+  tasks:
+    - Order tasks so each one can be delivered test-first and leaves bin/ci green
+    - Keep tasks small enough for a single focused PR slice
+
+operations:
+  apply:
+    guidance:
+      - Implement with TDD and follow AGENTS.md; finish only when bin/ci passes
+      - Never merge; open or update the PR and report
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing
