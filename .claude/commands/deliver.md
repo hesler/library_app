@@ -23,6 +23,10 @@ Run the two reviewers **in parallel**, in one message, each on `git diff origin/
 
 Collect their findings. If any verdict is `CHANGES REQUESTED`, merge the findings into one fix list (drop duplicates, resolve contradictions with `AGENTS.md` and `docs/architecture.md` first) and pass it to `implementer`. Re-run only the reviewers that raised blockers or majors. Stop after 3 rounds and ask the user how to proceed.
 
+### Backlog
+
+Findings you decide not to fix in this PR (minor or nit items, or out of scope) are not lost: add each one to `docs/improvements.md` as a new `IMP-NNN` entry (format in that file) and commit it in this PR. Mention the new entries in the PR body. Do not add findings you fixed.
+
 ## 3. Test
 
 Run `local-tester` for the change. Bugs it reports go back to `implementer` as a fix list.

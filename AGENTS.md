@@ -67,6 +67,7 @@ Subagents cannot spawn subagents, so orchestration stays in the main session.
 
 - System behavior is described by OpenSpec (`openspec/`). Do not implement a feature without a change/spec; the spec is the source of truth and `tasks.md` is the list of steps.
 - Work on a branch, never directly on `main`. One OpenSpec change = one branch = one PR.
+- Ideas and review findings that are out of scope go to `docs/improvements.md` (IMP-NNN entries), not into PR descriptions only. `/deliver` adds them in the same PR.
 - Merge only after green CI and only on an explicit instruction from the user.
 - Never commit secrets (`config/*.key`, `.env`).
 
