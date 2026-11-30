@@ -5,7 +5,12 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :books, only: %i[index show create destroy]
+  resources :books, only: %i[index show create destroy] do
+    member do
+      post :borrow
+      post :return, action: :return_book
+    end
+  end
   resources :readers, only: %i[index show create]
 
   # Targets of config.exceptions_app: Rails re-dispatches failed requests to /<status>.

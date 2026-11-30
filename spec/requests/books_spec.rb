@@ -85,6 +85,37 @@ RSpec.describe "Books", type: :request do
       expect(json.pluck("status")).to all(eq("available"))
     end
 
+    it "shows the borrower of a borrowed book and null for an available one" do
+      borrowed = create(:book, serial_number: "000100")
+      create(:book, serial_number: "000200")
+      reader = create(:reader)
+      create(:borrowing, book: borrowed, reader: reader, borrowed_at: Time.utc(2026, 1, 10))
+      get "/books"
+
+      expect(json[0]["status"]).to eq("borrowed")
+      expect(json[0]["current_borrowing"]).to eq(
+        "borrowed_at" => "2026-01-10T00:00:00.000Z", "due_on" => "2026-02-09",
+        "reader" => { "id" => reader.id, "card_number" => reader.card_number, "full_name" => reader.full_name }
+      )
+      expect(json[1]).to include("status" => "available", "current_borrowing" => nil)
+    end
+
+    it "issues the same number of queries for one and for several borrowed books" do
+      count_queries = lambda do
+        count = 0
+        counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" }
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get "/books" }
+        count
+      end
+
+      create(:borrowing)
+      one = count_queries.call
+      create_list(:borrowing, 3)
+      several = count_queries.call
+
+      expect(several).to eq(one)
+    end
+
     it "returns an empty array when there are no books" do
       get "/books"
 
@@ -100,7 +131,23 @@ RSpec.describe "Books", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json).to eq("id" => book.id, "serial_number" => book.serial_number,
-                         "title" => book.title, "author" => book.author, "status" => "available")
+                         "title" => book.title, "author" => book.author, "status" => "available",
+                         "current_borrowing" => nil, "borrowings" => [])
+    end
+
+    it "includes the borrowing history, newest first, with reader emails" do
+      book = create(:book)
+      anna = create(:reader)
+      jan = create(:reader)
+      create(:borrowing, :returned, book: book, reader: anna, borrowed_at: 5.days.ago)
+      create(:borrowing, book: book, reader: jan, borrowed_at: 1.day.ago)
+      get "/books/#{book.id}"
+
+      expect(json["status"]).to eq("borrowed")
+      expect(json["current_borrowing"]["reader"]["id"]).to eq(jan.id)
+      expect(json["borrowings"].map { |b| b["reader"]["id"] }).to eq([ jan.id, anna.id ])
+      expect(json["borrowings"].map { |b| b["returned_at"].nil? }).to eq([ true, false ])
+      expect(json["borrowings"][0]["reader"]).to include("email" => jan.email)
     end
 
     it "returns 404 for an unknown id" do
@@ -129,6 +176,23 @@ RSpec.describe "Books", type: :request do
 
       get "/books/#{book.id}"
       expect(response).to have_http_status(:not_found)
+    end
+
+    it "deletes a returned book together with its history" do
+      book = create(:book)
+      create(:borrowing, :returned, book: book)
+
+      expect { delete "/books/#{book.id}" }.to change(Borrowing, :count).by(-1)
+      expect(response).to have_http_status(:no_content)
+    end
+
+    it "returns 409 for a borrowed book and keeps it" do
+      book = create(:book)
+      create(:borrowing, book: book)
+
+      expect { delete "/books/#{book.id}" }.not_to change { [ Book.count, Borrowing.count ] }
+      expect(response).to have_http_status(:conflict)
+      expect(json["error"]["code"]).to eq("book_borrowed")
     end
 
     it "returns 404 for an unknown id" do
