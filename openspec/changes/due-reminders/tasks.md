@@ -13,10 +13,10 @@
 
 ## 3. Job and schedule
 
-- [ ] 3.1 `DueRemindersJob`: per-borrowing lock, re-check, deliver, set the timestamp; failure of one borrowing is logged and does not stop the others. Verify: `spec/jobs/due_reminders_job_spec.rb` covers day 27/28/30 flow, due in 4 days, returned before and after the first reminder, running twice, catch-up (due in 1 day, due yesterday, due today with no earlier reminder) and a failing delivery (the other reader is still mailed, the failed one is retried next run). Use `travel_to`.
-- [ ] 3.2 Add the daily 08:00 UTC entry to `config/recurring.yml`. Verify: a spec loads the recurring config and asserts the entry's class and schedule.
+- [x] 3.1 `DueRemindersJob`: per-borrowing lock, re-check, deliver, set the timestamp; failure of one borrowing is logged and does not stop the others. Verify: `spec/jobs/due_reminders_job_spec.rb` covers day 27/28/30 flow, due in 4 days, returned before and after the first reminder, running twice, catch-up (due in 1 day, due yesterday, due today with no earlier reminder) and a failing delivery (the other reader is still mailed, the failed one is retried next run). Use `travel_to`.
+- [x] 3.2 Add the daily 08:00 UTC entry to `config/recurring.yml`. Verify: a spec loads the recurring config and asserts the entry's class and schedule.
 
 ## 4. Docs and wrap-up
 
-- [ ] 4.1 Update `docs/architecture.md` (tracking columns, selection rules, delivery semantics, how to run the job by hand). Verify: the document matches the implementation.
-- [ ] 4.2 Run the full suite and linters. Verify: `bin/ci` passes.
+- [x] 4.1 Update `docs/architecture.md` (tracking columns, selection rules, delivery semantics, how to run the job by hand). Verify: the document matches the implementation.
+- [x] 4.2 Run the full suite and linters. Verify: `bin/ci` passes.
