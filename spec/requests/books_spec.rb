@@ -100,7 +100,8 @@ RSpec.describe "Books", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json).to eq("id" => book.id, "serial_number" => book.serial_number,
-                         "title" => book.title, "author" => book.author, "status" => "available")
+                         "title" => book.title, "author" => book.author, "status" => "available",
+                         "current_borrowing" => nil)
     end
 
     it "returns 404 for an unknown id" do
