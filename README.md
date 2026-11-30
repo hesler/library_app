@@ -1,24 +1,9 @@
-# README
+# Library App
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A small Rails API for library staff: books, readers, borrowings and due-date reminders.
 
-Things you may want to cover:
+> Work in progress. The full README (running with `docker compose up`, API reference, design decisions, limitations) is written in the `docker-delivery` change.
 
-* Ruby version
+## Possible improvements
 
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+Ideas deliberately left out of scope are tracked in [docs/improvements.md](docs/improvements.md).

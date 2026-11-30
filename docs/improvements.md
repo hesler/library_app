@@ -1,0 +1,43 @@
+# Improvements backlog
+
+Ideas that came up during delivery but are deliberately outside the current scope. Each entry can become an OpenSpec change later: run `openspec-propose` and reference the entry ID. When it ships, set `Status: done` and add the PR link.
+
+How entries get here: during `/deliver`, review findings that are not fixed in the PR (minor/nit, or out of scope) are added to this file in the same PR.
+
+## Entry format
+
+```markdown
+## IMP-NNN: <short title>
+- Status: open | done (<PR link>) | dropped (<reason>)
+- Source: <change or review where it came up>
+- Why: <problem or risk>
+- Idea: <proposed solution>
+- Touches: <capability>
+- Size: S | M | L
+```
+
+## Entries
+
+## IMP-001: Paginate `GET /books`
+- Status: open
+- Source: `books-crud`, review-quality (minor)
+- Why: the list is unbounded, so a large catalog produces a huge response and loads every row into memory.
+- Idea: `page` / `per_page` params with a maximum cap (or keyset pagination on `serial_number`); describe it in the `books` spec.
+- Touches: books
+- Size: S
+
+## IMP-002: Database check constraint for the serial number format
+- Status: open
+- Source: `books-crud`, review-quality (minor)
+- Why: the six-digit format is validated only in the model, so `insert_all` or `update_column` can store invalid values.
+- Idea: `check_constraint "serial_number ~ '^[0-9]{6}$'"` in a migration; the same applies to reader card numbers in the `readers` change.
+- Touches: books, readers
+- Size: S
+
+## IMP-003: Length limits for title and author
+- Status: open
+- Source: `books-crud`, review-quality (minor)
+- Why: a huge payload can be stored as a title or author.
+- Idea: `length: { maximum: ... }` validation (and a matching spec scenario with a 422).
+- Touches: books
+- Size: S
