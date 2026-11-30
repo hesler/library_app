@@ -17,7 +17,7 @@ rules:
     - Keep proposals under 500 words
   specs:
     - Every requirement needs at least one scenario in Given/When/Then form
-    - Use the ubiquitous language: book, reader, library card number, serial number, borrowing, due date
+    - "Use the ubiquitous language: book, reader, library card number, serial number, borrowing, due date"
     - Include HTTP status codes and error codes for failure scenarios
   design:
     - Name the models, services, jobs, mailers and endpoints involved
