@@ -103,3 +103,15 @@ Every error response from the API SHALL be JSON of the form `{ "error": { "code"
 #### Scenario: Validation error shape
 - **WHEN** a request fails validation
 - **THEN** the body is `{ "error": { "code": "validation_failed", "message": "...", "details": { "<field>": ["..."] } } }`
+
+#### Scenario: Malformed JSON body
+- **WHEN** a request is sent with a body that is not valid JSON
+- **THEN** the response status is 400
+- **AND** the error code is `bad_request`
+- **AND** the body contains no stack trace
+
+#### Scenario: Unknown route
+- **WHEN** a request is sent to a path that no endpoint serves
+- **THEN** the response status is 404
+- **AND** the error code is `not_found`
+- **AND** the body contains no stack trace

@@ -41,6 +41,10 @@ module LibraryApp
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Render every error (unknown route, malformed JSON, 500) as the standard JSON
+    # body via ErrorsController instead of Rails HTML/debug pages.
+    config.exceptions_app = routes
+
     # All tables use UUID primary keys (see docs/architecture.md).
     config.generators do |g|
       g.orm :active_record, primary_key_type: :uuid

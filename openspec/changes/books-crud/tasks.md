@@ -14,6 +14,8 @@
 
 - [x] 3.1 Add JSON error rendering to `ApplicationController` (`not_found`, `validation_failed` with `details`, `bad_request`). Verify: request specs for the error scenarios in `spec/requests/books_spec.rb` pass.
 
+- [x] 3.2 Render the standard JSON error for malformed JSON bodies (400 `bad_request`) and unknown routes (404 `not_found`) in every environment, without stack traces, including development (e.g. an `exceptions_app` or equivalent). Verify: request specs for both scenarios pass, and `curl` against the development server returns the standard body.
+
 ## 4. Endpoints
 
 - [x] 4.1 `POST /books` with 201 (id is a generated UUID, a supplied id is ignored), 422 (format, duplicate, blank fields, including the unique-index race) and 400 (empty body). Verify: matching request-spec scenarios pass.
