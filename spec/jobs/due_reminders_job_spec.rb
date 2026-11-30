@@ -140,11 +140,11 @@ RSpec.describe DueRemindersJob do
     end
 
     it "writes the reminder payload to the log" do
-    borrowing = borrow
-    io = StringIO.new
-    allow(Rails).to receive(:logger).and_return(ActiveSupport::Logger.new(io))
-    run_job_on(27)
-    expect(io.string).to include(borrowing.reader.email, "is due on 2026-03-31", borrowing.book.title)
+      borrowing = borrow
+      io = StringIO.new
+      allow(Rails).to receive(:logger).and_return(ActiveSupport::Logger.new(io))
+      run_job_on(27)
+      expect(io.string).to include(borrowing.reader.email, "is due on 2026-03-31", borrowing.book.title)
     end
 
     it "leaves the sent timestamp unset when logging fails, and retries next run" do
