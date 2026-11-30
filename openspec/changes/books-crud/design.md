@@ -25,8 +25,8 @@ Fresh Rails 8.1 API app, PostgreSQL, no models yet. Layout and error format are 
 - **Status is derived, not stored.** `Book#status` returns `"available"` for now; the `borrowing` change replaces its body with a check for an open borrowing. This keeps one source of truth (the borrowing record) and avoids a `status` column that could drift.
 - **JSON shape** is produced by `Book#as_json` limited to `id, serial_number, title, author` plus `status`. No serializer gem for four fields.
 - **`BooksController`** with `index`, `show`, `create`, `destroy`. Params via `params.expect(book: [:serial_number, :title, :author])`; Rails' JSON parameter wrapping lets clients send a flat body. `create` renders 201, `destroy` renders 204 (`head :no_content`).
-- **Errors in `ApplicationController`** via `rescue_from`: `ActiveRecord::RecordNotFound` → 404 `not_found`; `ActiveRecord::RecordInvalid` → 422 `validation_failed` with `details` from `errors`; `ActionController::ParameterMissing` → 400 `bad_request`. A small `render_error(status, code, message, details: nil)` helper builds the body.
-- **Race on duplicate serial numbers:** the unique index guarantees integrity; `ActiveRecord::RecordNotUnique` is rescued and rendered as the same 422 `validation_failed` on `serial_number`.
+- **Errors in `ApplicationController`** via `rescue_from`: `ActiveRecord::RecordNotFound` → 404 `not_found`; `ActiveRecord::RecordInvalid` → 422 `validation_failed` with `details` from `errors`; `ActionController::ParameterMissing` → 400 `bad_request`. (`ActiveRecord::RecordNotUnique` is book-specific and handled in `BooksController`.) A small `render_error(status, code, message, details: nil)` helper builds the body.
+- **Race on duplicate serial numbers:** the unique index guarantees integrity; `ActiveRecord::RecordNotUnique` is rescued in `BooksController` and rendered as the same 422 `validation_failed` on `serial_number`.
 - **Ordering:** `Book.order(:serial_number)` in `index`.
 
 ## Risks / Trade-offs

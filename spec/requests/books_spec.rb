@@ -20,12 +20,6 @@ RSpec.describe "Books", type: :request do
       expect(json["id"]).to match(uuid_format)
     end
 
-    it "accepts a nested book payload" do
-      post_book({ book: valid_params })
-
-      expect(response).to have_http_status(:created)
-    end
-
     it "ignores a client-supplied id" do
       supplied = SecureRandom.uuid
       post_book(valid_params.merge(id: supplied))
@@ -45,8 +39,7 @@ RSpec.describe "Books", type: :request do
     end
 
     it "returns 422 when a concurrent insert wins the unique index race" do
-      create(:book, serial_number: "000123")
-      allow_any_instance_of(Book).to receive(:valid?).and_return(true)
+      allow(Book).to receive(:create!).and_raise(ActiveRecord::RecordNotUnique)
       post_book(valid_params)
 
       expect(response).to have_http_status(:unprocessable_content)

@@ -1,4 +1,9 @@
 class BooksController < ApplicationController
+  rescue_from ActiveRecord::RecordNotUnique do
+    render_error :unprocessable_content, "validation_failed", "Validation failed",
+                 details: { serial_number: [ "has already been taken" ] }
+  end
+
   def index
     render json: Book.order(:serial_number)
   end
