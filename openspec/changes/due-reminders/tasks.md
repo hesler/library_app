@@ -2,14 +2,14 @@
 
 ## 1. Tracking columns
 
-- [ ] 1.1 Migration adding `before_due_reminder_sent_at` and `due_reminder_sent_at` (nullable datetime) to `borrowings`, and a partial index on `due_on` where `returned_at IS NULL`. Verify: `bin/rails db:migrate` runs, `db/schema.rb` shows the columns and index, `bin/ci` stays green.
-- [ ] 1.2 Scopes on `Borrowing` for the two candidate sets (before-due: open, unsent, due within the next 3 days but not today; due: open, unsent, due today or earlier), taking the date as an argument. Verify: model specs for every boundary (due in 4, 3, 1, 0 and -1 days; returned; already sent) pass, written first.
+- [x] 1.1 Migration adding `before_due_reminder_sent_at` and `due_reminder_sent_at` (nullable datetime) to `borrowings`, and a partial index on `due_on` where `returned_at IS NULL`. Verify: `bin/rails db:migrate` runs, `db/schema.rb` shows the columns and index, `bin/ci` stays green.
+- [x] 1.2 Scopes on `Borrowing` for the two candidate sets (before-due: open, unsent, due within the next 3 days but not today; due: open, unsent, due today or earlier), taking the date as an argument. Verify: model specs for every boundary (due in 4, 3, 1, 0 and -1 days; returned; already sent) pass, written first.
 
 ## 2. Mailer
 
-- [ ] 2.1 `ReminderMailer#before_due` and `#due` with plain-text views (reader's email, book title, due date; "due today" vs "was due on"). Verify: `spec/mailers/reminder_mailer_spec.rb` is green (recipient, subject, body).
-- [ ] 2.2 Log-only delivery method `:log` (registered with Action Mailer; recipient, subject and body logged at info level) used in development and production, `:test` stays in test. Verify: a spec captures the logged output for a delivered reminder, and `Rails.application.config` shows no SMTP.
-- [ ] 2.3 Mailer previews for both reminders under `spec/mailers/previews/`, added to `preview_paths`, built from unsaved records. Verify: with the dev server running, `/rails/mailers` lists both previews and each renders (check with `curl`).
+- [x] 2.1 `ReminderMailer#before_due` and `#due` with plain-text views (reader's email, book title, due date; "due today" vs "was due on"). Verify: `spec/mailers/reminder_mailer_spec.rb` is green (recipient, subject, body).
+- [x] 2.2 Log-only delivery method `:log` (registered with Action Mailer; recipient, subject and body logged at info level) used in development and production, `:test` stays in test. Verify: a spec captures the logged output for a delivered reminder, and `Rails.application.config` shows no SMTP.
+- [x] 2.3 Mailer previews for both reminders under `spec/mailers/previews/`, added to `preview_paths`, built from unsaved records. Verify: with the dev server running, `/rails/mailers` lists both previews and each renders (check with `curl`).
 
 ## 3. Job and schedule
 

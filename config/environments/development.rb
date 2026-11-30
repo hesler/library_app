@@ -26,11 +26,17 @@ Rails.application.configure do
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
 
+  # Reminders are only written to the log (see LogDelivery); no real email is sent.
+  config.action_mailer.delivery_method = :log
+
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
+
+  # Mailer previews live next to the specs.
+  config.action_mailer.preview_paths << Rails.root.join("spec/mailers/previews").to_s
 
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
