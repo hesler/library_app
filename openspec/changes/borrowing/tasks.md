@@ -16,11 +16,11 @@
 
 ## 4. Endpoints
 
-- [ ] 4.1 `POST /books/:id/borrow` (201, 409, 404 `reader_not_found`, 404 `not_found`, 400 missing card number) and `POST /books/:id/return` (200, 409 twice and not borrowed, 404). Verify: matching request specs in `spec/requests/borrowings_spec.rb` pass.
-- [ ] 4.2 `GET /books` and `GET /books/:id` with real status, `current_borrowing` and history; no N+1 (a request spec compares query counts for 1 and several borrowed books). Verify: updated scenarios in `spec/requests/books_spec.rb` pass, including the borrowed-in-list and history scenarios.
-- [ ] 4.3 `DELETE /books/:id` returns 409 `book_borrowed` for a borrowed book and deletes a returned book together with its history. Verify: matching request specs pass.
+- [x] 4.1 `POST /books/:id/borrow` (201, 409, 404 `reader_not_found`, 404 `not_found`, 400 missing card number) and `POST /books/:id/return` (200, 409 twice and not borrowed, 404). Verify: matching request specs in `spec/requests/borrowings_spec.rb` pass.
+- [x] 4.2 `GET /books` and `GET /books/:id` with real status, `current_borrowing` and history; no N+1 (a request spec compares query counts for 1 and several borrowed books). Verify: updated scenarios in `spec/requests/books_spec.rb` pass, including the borrowed-in-list and history scenarios.
+- [x] 4.3 `DELETE /books/:id` returns 409 `book_borrowed` for a borrowed book and deletes a returned book together with its history. Verify: matching request specs pass.
 
 ## 5. Docs and wrap-up
 
-- [ ] 5.1 Update `docs/architecture.md` (new error codes, `current_borrowing`, services and the delete guard). Verify: the document matches the implementation.
-- [ ] 5.2 Run the full suite and linters. Verify: `bin/ci` passes.
+- [x] 5.1 Update `docs/architecture.md` (new error codes, `current_borrowing`, services and the delete guard). Verify: the document matches the implementation.
+- [x] 5.2 Run the full suite and linters. Verify: `bin/ci` passes.

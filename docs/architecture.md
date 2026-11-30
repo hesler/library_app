@@ -15,7 +15,9 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
 ## Layout
 
 - `app/models`: validations, associations, scopes (`Book.borrowed`, `Borrowing.open`).
-- `app/services`: `Books::Borrow`, `Books::Return` (one public `call`, raise domain errors).
+- `app/services`: `Books::Borrow`, `Books::Return` (one public `call`, run under `book.with_lock`, raise domain errors defined in `app/services/books.rb`). `BooksController` maps them to JSON errors with `rescue_from`.
+- `Book#current_borrowing` (`has_one` open borrowing) drives `status` and the `current_borrowing` JSON; `GET /books` preloads it with the reader, `GET /books/:id` adds the full `borrowings` history (newest first).
+- Deleting a book takes the same row lock and is refused with `Books::Borrowed` while a borrowing is open; for a returned book the history goes with it (database cascade).
 - `app/jobs/due_reminders_job.rb`: runs daily (`config/recurring.yml`), sends reminders for borrowings due in 3 days and due today, skips returned ones, records what was sent so a re-run does not duplicate mails.
 - `app/mailers/reminder_mailer.rb`: payload is logged (delivery method `:logger` in production) and visible in the mailer preview.
 - `app/controllers`: thin, JSON only.
@@ -27,3 +29,10 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
 ```
 
 Validation errors use status 422 with `details` per field; conflicts use 409; missing records 404.
+
+| Code | Status | When |
+|---|---|---|
+| `book_already_borrowed` | 409 | borrowing a book that is already borrowed |
+| `book_not_borrowed` | 409 | returning a book that is not borrowed |
+| `book_borrowed` | 409 | deleting a borrowed book |
+| `reader_not_found` | 404 | borrowing with an unknown card number |
