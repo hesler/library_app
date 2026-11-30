@@ -18,12 +18,12 @@ How entries get here: during `/deliver`, review findings that are not fixed in t
 
 ## Entries
 
-## IMP-001: Paginate `GET /books`
+## IMP-001: Paginate `GET /books` and `GET /readers`
 - Status: open
-- Source: `books-crud`, review-quality (minor)
-- Why: the list is unbounded, so a large catalog produces a huge response and loads every row into memory.
-- Idea: `page` / `per_page` params with a maximum cap (or keyset pagination on `serial_number`); describe it in the `books` spec.
-- Touches: books
+- Source: `books-crud`, `readers`, review-quality (minor)
+- Why: the book and reader lists are unbounded, so a large catalog or reader base produces a huge response and loads every row into memory.
+- Idea: `page` / `per_page` params with a maximum cap (or keyset pagination on `serial_number` / `card_number`); describe it in the `books` and `readers` specs.
+- Touches: books, readers
 - Size: S
 
 ## IMP-002: Database check constraint for the serial number format

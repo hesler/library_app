@@ -8,6 +8,7 @@
 | Services | `spec/services/` | With the database |
 | Jobs and mailers | `spec/jobs/`, `spec/mailers/` | Use `ActiveJob::TestHelper` / `travel_to` for dates |
 | Requests | `spec/requests/` | Main API tests: status, JSON body, side effects |
+| Seeds | `spec/db/` | Idempotency and validity of `db/seeds.rb` |
 
 ## Rules
 

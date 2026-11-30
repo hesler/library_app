@@ -5,8 +5,11 @@ class ReadersController < ApplicationController
   }.freeze
 
   rescue_from ActiveRecord::RecordNotUnique do |error|
+    field = unique_violation_field(error)
+    raise error unless field
+
     render_error :unprocessable_content, "validation_failed", "Validation failed",
-                 details: { unique_violation_field(error) => [ "has already been taken" ] }
+                 details: { field => [ "has already been taken" ] }
   end
 
   def index
@@ -31,6 +34,6 @@ class ReadersController < ApplicationController
   def unique_violation_field(error)
     index = error.cause.try(:diag).try(:constraint_name) ||
             UNIQUE_INDEX_FIELDS.keys.find { |name| error.message.include?(name) }
-    UNIQUE_INDEX_FIELDS.fetch(index)
+    UNIQUE_INDEX_FIELDS[index]
   end
 end

@@ -77,6 +77,16 @@ RSpec.describe "Readers", type: :request do
         expect(json["error"]["code"]).to eq("validation_failed")
         expect(json["error"]["details"].keys).to eq([ "email" ])
       end
+
+      it "re-raises when the violated index is not mapped to a field" do
+        stub_const("ReadersController::UNIQUE_INDEX_FIELDS", {}.freeze)
+        create(:reader, email: "anna@example.com")
+
+        post_reader(valid_params)
+
+        expect(response).to have_http_status(:internal_server_error)
+        expect(json["error"]["details"]).to be_nil
+      end
     end
 
     %w[12345 12a456].each do |card_number|
