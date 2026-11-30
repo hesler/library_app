@@ -12,15 +12,15 @@
 
 ## 3. Error handling
 
-- [ ] 3.1 Add JSON error rendering to `ApplicationController` (`not_found`, `validation_failed` with `details`, `bad_request`). Verify: request specs for the error scenarios in `spec/requests/books_spec.rb` pass.
+- [x] 3.1 Add JSON error rendering to `ApplicationController` (`not_found`, `validation_failed` with `details`, `bad_request`). Verify: request specs for the error scenarios in `spec/requests/books_spec.rb` pass.
 
 ## 4. Endpoints
 
-- [ ] 4.1 `POST /books` with 201 (id is a generated UUID, a supplied id is ignored), 422 (format, duplicate, blank fields, including the unique-index race) and 400 (empty body). Verify: matching request-spec scenarios pass.
-- [ ] 4.2 `GET /books` ordered by serial number, including the empty case. Verify: matching request-spec scenarios pass.
-- [ ] 4.3 `GET /books/:id` with 200, 404 and malformed id (404). Verify: matching request-spec scenarios pass.
-- [ ] 4.4 `DELETE /books/:id` with 204 and 404. Verify: matching request-spec scenarios pass.
+- [x] 4.1 `POST /books` with 201 (id is a generated UUID, a supplied id is ignored), 422 (format, duplicate, blank fields, including the unique-index race) and 400 (empty body). Verify: matching request-spec scenarios pass.
+- [x] 4.2 `GET /books` ordered by serial number, including the empty case. Verify: matching request-spec scenarios pass.
+- [x] 4.3 `GET /books/:id` with 200, 404 and malformed id (404). Verify: matching request-spec scenarios pass.
+- [x] 4.4 `DELETE /books/:id` with 204 and 404. Verify: matching request-spec scenarios pass.
 
 ## 5. Wrap-up
 
-- [ ] 5.1 Run the full suite and linters. Verify: `bin/ci` passes.
+- [x] 5.1 Run the full suite and linters. Verify: `bin/ci` passes.
