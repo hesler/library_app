@@ -148,7 +148,8 @@ RSpec.describe "Books", type: :request do
       expect(json["current_borrowing"]["reader"]["id"]).to eq(jan.id)
       expect(json["borrowings"].map { |b| b["reader"]["id"] }).to eq([ jan.id, anna.id ])
       expect(json["borrowings"].map { |b| b["returned_at"].nil? }).to eq([ true, false ])
-      expect(json["borrowings"][0]["reader"]).to include("email" => jan.email)
+      expect(json["borrowings"][0]["reader"]).to include("email" => jan.email, "first_name" => jan.first_name,
+                                                              "last_name" => jan.last_name, "full_name" => jan.full_name)
     end
 
     it "returns 404 for an unknown id" do

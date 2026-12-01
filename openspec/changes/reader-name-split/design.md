@@ -21,7 +21,7 @@
 - **Params.** `params.expect(reader: [:card_number, :first_name, :last_name, :email])`. A stray `full_name` is not permitted, so it is ignored, and the missing parts then fail validation (422 naming `first_name` and `last_name`).
 - **Migration (new, reversible, no edit of the old one).** One migration `SplitReaderFullName`:
   1. add `first_name` and `last_name` as nullable strings;
-  2. backfill in SQL: `first_name` is the text before the first space, `last_name` is everything after it, both trimmed with inner whitespace collapsed; a name without a space is used for both fields (so no row is left empty and nothing is lost);
+  2. backfill in SQL: `first_name` is the text before the first space, `last_name` is everything after it, both trimmed with inner whitespace collapsed; a name without a space is used for both fields (so no row is left empty and nothing is lost); whitespace is normalized like Ruby's `squish` (non-breaking spaces and tabs count as spaces), and the migration raises, rolling back, if any row would end up with a blank part (empty or whitespace-only `full_name`);
   3. set both columns NOT NULL;
   4. drop `full_name`.
   `down` re-adds `full_name`, fills it with `first_name || ' ' || last_name`, sets NOT NULL and drops the two columns. The split is lossy by nature for three-part names ("Anna Maria Nowak" becomes `Anna` and `Maria Nowak`); this is acceptable because the data is demo data, and the rule is stated in a comment in the migration.
@@ -31,6 +31,8 @@
 - **Docs.** README example (`POST /readers` body) and the endpoint table, `docs/architecture.md` Reader line.
 
 ## Risks / Trade-offs
+
+- [Downtime] → the migration takes ACCESS EXCLUSIVE on `readers` for its whole transaction and the old code breaks as soon as `full_name` is gone, so it needs a stop-the-world deploy (stop old instances, migrate, start new ones); acceptable for this demo app.
 
 - [Lossy split of existing three-part names] → demo data only; rule documented; reversible.
 - [Single-word names get the same word twice] → visible in the migration comment; such rows cannot exist through the API after this change (both parts are required).

@@ -7,7 +7,7 @@ class Reader < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
 
   def full_name
-    "#{first_name} #{last_name}"
+    [ first_name, last_name ].compact_blank.join(" ")
   end
 
   def as_json(options = {})

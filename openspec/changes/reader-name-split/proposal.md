@@ -26,6 +26,7 @@ A reader's name is stored in one `full_name` column. Staff and the reminder emai
 ## Impact
 
 - Table `readers` (new migration), `Reader` model, `ReadersController` params, `Book#as_json` and `Borrowing#as_json` (reader fields), mailer views (unchanged text, same method name), `db/seeds.rb`, factories and specs, README, `docs/architecture.md`.
+- The migration needs a restart (stop-the-world deploy): it locks `readers` exclusively and the old code breaks once `full_name` is gone.
 - No new gems. Existing databases (development, a Docker volume with demo data) are migrated by the new migration.
 
 ## Out of Scope

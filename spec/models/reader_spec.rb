@@ -66,6 +66,12 @@ RSpec.describe Reader do
       expect(build(:reader, first_name: "Anna", last_name: "Nowak").full_name).to eq("Anna Nowak")
     end
 
+    it "has no stray spaces when a part is nil or blank" do
+      expect(build(:reader, first_name: nil, last_name: "Nowak").full_name).to eq("Nowak")
+      expect(build(:reader, first_name: "Anna", last_name: " ").full_name).to eq("Anna")
+      expect(build(:reader, first_name: nil, last_name: nil).full_name).to eq("")
+    end
+
     it "is not a column" do
       expect(Reader.column_names).not_to include("full_name")
     end

@@ -36,7 +36,7 @@ RSpec.describe "Readers", type: :request do
     end
 
     it "returns 422 naming first_name and last_name when only a full name is sent" do
-      post_reader({ card_number: "100001", full_name: "Anna Nowak", email: "anna@example.com" })
+      post_reader(card_number: "100001", full_name: "Anna Nowak", email: "anna@example.com")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")
@@ -131,7 +131,7 @@ RSpec.describe "Readers", type: :request do
     end
 
     it "returns 422 naming each invalid field when first name is missing and email blank" do
-      post_reader({ card_number: "100001", last_name: "Nowak", email: "" })
+      post_reader(card_number: "100001", last_name: "Nowak", email: "")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")
@@ -154,6 +154,7 @@ RSpec.describe "Readers", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json.pluck("card_number")).to eq(%w[100100 100200])
+      expect(json.first).to include("first_name" => "Anna", "last_name" => "Nowak", "full_name" => "Anna Nowak")
     end
 
     it "returns an empty array when there are no readers" do
