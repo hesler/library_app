@@ -32,6 +32,9 @@ class BookSerializer
   end
 
   def borrowings_history
-    @book.borrowings.includes(:reader).order(borrowed_at: :desc).map { |borrowing| BorrowingSerializer.new(borrowing) }
+    @book.borrowings
+         .includes(:reader)
+         .order(borrowed_at: :desc)
+         .map { |borrowing| BorrowingSerializer.new(borrowing) }
   end
 end

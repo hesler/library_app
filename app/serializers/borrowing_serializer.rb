@@ -1,3 +1,4 @@
+# Borrowing with the full reader (email included), returned by borrow/return and used in a book's history.
 class BorrowingSerializer
   def initialize(borrowing)
     @borrowing = borrowing
