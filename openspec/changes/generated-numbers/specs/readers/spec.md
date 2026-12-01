@@ -20,6 +20,13 @@ The system SHALL assign each reader a six-digit library card number when the rea
 - **WHEN** several readers are registered at the same moment
 - **THEN** every one of them gets a different card number
 
+#### Scenario: Numbers run out
+- **GIVEN** every card number up to `999999` has been given out
+- **WHEN** staff send `POST /readers` with a first name, a last name and an email
+- **THEN** the response status is 503
+- **AND** the error code is `numbers_exhausted`
+- **AND** no reader is created
+
 #### Scenario: Client-supplied card number is ignored
 - **WHEN** staff send `POST /readers` with a card number `123456` in the body
 - **THEN** the response status is 201

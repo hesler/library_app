@@ -30,6 +30,13 @@ The API SHALL allow staff to add a book by providing a title and an author. The 
 - **WHEN** several books are added at the same moment
 - **THEN** every one of them gets a different serial number
 
+#### Scenario: Numbers run out
+- **GIVEN** every serial number up to `999999` has been given out
+- **WHEN** staff send `POST /books` with a title and an author
+- **THEN** the response status is 503
+- **AND** the error code is `numbers_exhausted`
+- **AND** no book is created
+
 #### Scenario: Client-supplied serial number is ignored
 - **WHEN** staff send `POST /books` with a serial number `123456` in the body
 - **THEN** the response status is 201

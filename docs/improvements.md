@@ -41,3 +41,11 @@ How entries get here: during `/deliver`, review findings that are not fixed in t
 - Idea: `length: { maximum: ... }` validation (and a matching spec scenario with a 422).
 - Touches: books
 - Size: S
+
+## IMP-004: Self-healing number counters
+- Status: open
+- Source: `generated-numbers`, review-quality
+- Why: a lost or lowered counter makes every creation fail until someone repairs it.
+- Idea: make `NumberSequence.next` raise `last_value` to the current maximum of the target column when it finds a collision or a lower value, or add a rake task.
+- Touches: books, readers
+- Size: S

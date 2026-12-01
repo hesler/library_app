@@ -1,7 +1,10 @@
 class ReadersController < ApplicationController
   # Two simultaneous registrations with the same email both pass the uniqueness validation; the
-  # unique index rejects the second. The card number cannot collide: the system assigns it.
-  rescue_from ActiveRecord::RecordNotUnique do
+  # unique index rejects the second. Any other violated index is a real error and is re-raised.
+  rescue_from ActiveRecord::RecordNotUnique do |error|
+    index = error.cause.try(:diag).try(:constraint_name)
+    raise error unless index == "index_readers_on_email" || (index.nil? && error.message.include?("index_readers_on_email"))
+
     render_error :unprocessable_content, "validation_failed", "Validation failed",
                  details: { email: [ "has already been taken" ] }
   end

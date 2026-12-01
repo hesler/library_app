@@ -8,7 +8,19 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
 - `Reader`: `card_number` (unique, 6 digits, assigned by the system from `100001`), `first_name`, `last_name`, `email` (unique); `full_name` is derived (`"first last"`). Has many `Borrowing`s.
 - `Borrowing`: `book`, `reader`, `borrowed_at`, `due_on` (borrowed_at + 30 days), `returned_at` (nil while borrowed), reminder timestamps. A book is borrowed iff it has a borrowing with `returned_at IS NULL`. The database enforces at most one open borrowing per book (partial unique index).
 
-- `NumberSequence` (table `number_sequences`: `name` unique, `last_value`): the counters behind `books.serial_number` and `readers.card_number`. It is the only table without its own domain meaning. `NumberSequence.next(name, first:)` is one atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` statement, called from `before_create` in `Book` and `Reader`; the row lock lasts until the creating transaction ends, so numbers are unique and consecutive and a rollback gives its number back. Numbers are never reused; do not truncate the table (numbering would restart and creations would fail on the unique indexes). A PostgreSQL sequence was not used because `db/schema.rb` does not store standalone sequences or `IDENTITY` start values, and `structure.sql` would tie CI and the image to matching `pg_dump` versions.
+`NumberSequence` (table `number_sequences`: `name` unique, `last_value`): the counters behind `books.serial_number` and `readers.card_number`. It is the only table without its own domain meaning. `NumberSequence.next(name, first:)` is one atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` statement, called from `before_create` in `Book` and `Reader`; the row lock lasts until the creating transaction ends, so numbers are unique and consecutive and a rollback gives its number back. Numbers are never reused; do not truncate the table (numbering would restart and creations would fail on the unique indexes). A PostgreSQL sequence was not used because `db/schema.rb` does not store standalone sequences or `IDENTITY` start values, and `structure.sql` would tie CI and the image to matching `pg_dump` versions.
+
+Recovery if a `number_sequences` row is lost or lowered (symptom: creations fail on the unique index; running out of numbers is a separate 503 `numbers_exhausted`): set `last_value` to the largest existing number.
+
+```sql
+INSERT INTO number_sequences (name, last_value)
+SELECT 'books.serial_number', GREATEST(200000, COALESCE(MAX(serial_number::integer), 0)) FROM books
+ON CONFLICT (name) DO UPDATE SET last_value = EXCLUDED.last_value;
+
+INSERT INTO number_sequences (name, last_value)
+SELECT 'readers.card_number', GREATEST(100000, COALESCE(MAX(card_number::integer), 0)) FROM readers
+ON CONFLICT (name) DO UPDATE SET last_value = EXCLUDED.last_value;
+```
 
 ## Running
 

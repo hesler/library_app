@@ -41,6 +41,13 @@ RSpec.describe NumberSequence do
     expect(described_class.find_by!(name: "things").last_value).to eq(999_999)
   end
 
+  it "does not advance the stored counter when called outside a transaction" do
+    next_number(first: 999_999)
+
+    expect { next_number(first: 999_999) }.to raise_error(described_class::Exhausted)
+    expect(described_class.find_by!(name: "things").last_value).to eq(999_999)
+  end
+
   it "honors a custom last value" do
     next_number(first: 10, last: 11)
     next_number(first: 10, last: 11)

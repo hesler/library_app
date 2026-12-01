@@ -11,6 +11,8 @@ RSpec.describe "db/seeds.rb" do
 
       expect(Reader.count).to eq(3)
       expect(Book.count).to be >= 3
+      expect(Reader.order(:card_number).pluck(:card_number)).to eq(%w[100001 100002 100003])
+      expect(Book.order(:serial_number).pluck(:serial_number)).to eq(%w[200001 200002 200003 200004 200005])
       expect(Reader.all).to all(be_valid)
       expect(Book.all).to all(be_valid)
     end

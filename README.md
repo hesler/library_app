@@ -133,6 +133,7 @@ Validation errors (422) add `details` with the messages per field.
 | `reader_not_found` | 404 | borrowing with an unknown card number |
 | `not_found` | 404 | unknown id or route |
 | `validation_failed` | 422 | invalid book or reader (missing title, author, names or email) or an email already taken |
+| `numbers_exhausted` | 503 | every book serial number or reader card number has been given out |
 | `bad_request` | 400 | a required parameter is missing or the request body is malformed |
 
 ## Design decisions
@@ -153,7 +154,7 @@ Validation errors (422) add `details` with the messages per field.
 - **Due dates are computed in UTC.** `Date.current` is the UTC date, so around midnight a reader in another time zone may see the due date shift by a day.
 - **Reminders are at-least-once.** If the process dies after the "email" is written but before the sent time is saved, the reminder is repeated.
 - **Deleting a returned book deletes its borrowing history.**
-- **Number capacity and the counter table.** Numbers have six digits, so there is room for about 800 000 books (`200001`-`999999`) and about 900 000 readers (`100001`-`999999`); beyond that creation fails with an error. Never truncate or empty `number_sequences`: numbering would restart and creations would fail on the unique indexes.
+- **Number capacity and the counter table.** Numbers have six digits, so there is room for about 800 000 books (`200001`-`999999`) and about 900 000 readers (`100001`-`999999`); beyond that creation is refused with 503 `numbers_exhausted` and nothing is created. Never truncate or empty `number_sequences`: numbering would restart and creations would fail on the unique indexes.
 - **Demo secrets are for the demo only.** `docker-compose.yml` contains a demo `SECRET_KEY_BASE` and database password. In production HTTPS is forced by default; the compose demo turns it off with `FORCE_SSL=false` because it has no TLS terminator. A fresh database always gets the demo data.
 
 More ideas that were left out on purpose are in [docs/improvements.md](docs/improvements.md).

@@ -1,6 +1,7 @@
 # Demo data for trying the API right after startup. Idempotent: records are
 # looked up by their natural key (reader email, book title and author), never deleted.
-# The system assigns the numbers.
+# The system assigns the numbers. Title + author is only a natural key for the demo data
+# (there is no unique index; a real catalog has several copies of a title).
 
 [
   { first_name: "Anna", last_name: "Nowak", email: "anna.nowak@example.com" },

@@ -3,7 +3,7 @@
 ## 1. Counter and migration
 
 - [x] 1.1 Migration `AddNumberSequences` (reversible): table `number_sequences` (UUID key, unique `name`, `last_value`), check constraint on `books.serial_number`, counters initialised to `GREATEST(first - 1, max existing)`. Verify on a scratch database with the OLD schema (`git show origin/main:db/schema.rb`, own `TEST_DB_SUFFIX`) holding books and readers with numbers such as `000123`, `200005`, `123456`: migrate, check both counters (books: 200005 when the largest is 200005 or 200000 when all are lower; readers likewise), roll back and migrate again, then try an invalid `serial_number` row (`12345`) and see the migration stop with the old schema intact; regenerated `db/schema.rb` matches the committed one.
-- [x] 1.2 `NumberSequence.next` with `Exhausted`. Verify (written first, red before): specs for the first value, consecutive values, independent names, a value above `last` raises and does not advance the counter, a rolled-back transaction gives its number back (non-transactional spec group or `requires_new` transactions, whichever is reliable), output is a six-digit string.
+- [x] 1.2 `NumberSequence.next` with `Exhausted`. Verify (written first, red before): specs for the first value, consecutive values, independent names, a value above `last` raises and does not advance the counter (also outside a transaction); `Exhausted` is rendered as 503 `numbers_exhausted` with request specs for books and readers, a rolled-back transaction gives its number back (non-transactional spec group or `requires_new` transactions, whichever is reliable), output is a six-digit string.
 
 ## 2. Models
 

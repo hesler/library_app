@@ -76,6 +76,16 @@ RSpec.describe "Readers", type: :request do
       expect(json["card_number"]).to eq("100001")
     end
 
+    it "returns 503 numbers_exhausted and creates nothing when all card numbers are used" do
+      NumberSequence.create!(name: "readers.card_number", last_value: 999_999)
+
+      expect { post_reader(valid_params) }.not_to change(Reader, :count)
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(json["error"]["code"]).to eq("numbers_exhausted")
+      expect(NumberSequence.find_by!(name: "readers.card_number").last_value).to eq(999_999)
+    end
+
     it "returns 422 when the email is taken in a different case" do
       create(:reader, email: "anna@example.com")
       post_reader(valid_params.merge(email: "ANNA@example.com"))
@@ -93,6 +103,16 @@ RSpec.describe "Readers", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")
       expect(json["error"]["details"].keys).to eq([ "email" ])
+    end
+
+    it "does not report a card number collision as an email problem" do
+      create(:reader, card_number: "100001")
+      NumberSequence.create!(name: "readers.card_number", last_value: 100_000)
+
+      post_reader(valid_params)
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(json["error"]["details"]).to be_nil
     end
 
     it "returns 422 for an invalid email" do

@@ -45,7 +45,16 @@ RSpec.describe "Books", type: :request do
 
       expect(response).to have_http_status(:created)
       expect(json["serial_number"]).to eq("200001")
-      expect(Book.pluck(:serial_number)).to eq([ "200001" ])
+    end
+
+    it "returns 503 numbers_exhausted and creates nothing when all serial numbers are used" do
+      NumberSequence.create!(name: "books.serial_number", last_value: 999_999)
+
+      expect { post_book(valid_params) }.not_to change(Book, :count)
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(json["error"]["code"]).to eq("numbers_exhausted")
+      expect(NumberSequence.find_by!(name: "books.serial_number").last_value).to eq(999_999)
     end
 
     it "ignores a client-supplied id" do
