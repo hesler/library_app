@@ -83,7 +83,7 @@ The API SHALL allow staff to delete a book by its `id` (a UUID) unless it is cur
 - **AND** the error code is `not_found`
 
 ### Requirement: List books with availability
-The API SHALL return all books on `GET /books`, each with its `id`, `serial_number`, `title`, `author`, `status` (`available` or `borrowed`) and `current_borrowing`. For a borrowed book `current_borrowing` contains `borrowed_at`, `due_on` and a nested `reader` object with the reader's `id`, `card_number` and `full_name`; for an available book it is null. Books MUST be ordered by serial number.
+The API SHALL return all books on `GET /books`, each with its `id`, `serial_number`, `title`, `author`, `status` (`available` or `borrowed`) and `current_borrowing`. For a borrowed book `current_borrowing` contains `borrowed_at`, `due_on` and a nested `reader` object with the reader's `id`, `card_number`, `first_name`, `last_name` and `full_name`; for an available book it is null. Books MUST be ordered by serial number.
 
 #### Scenario: Books are listed
 - **GIVEN** books with serial numbers `000200` and `000100` exist
