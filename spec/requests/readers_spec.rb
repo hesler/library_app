@@ -9,13 +9,14 @@ RSpec.describe "Readers", type: :request do
   end
 
   describe "POST /readers" do
-    let(:valid_params) { { card_number: "100001", first_name: "Anna", last_name: "Nowak", email: "anna@example.com" } }
+    let(:valid_params) { { first_name: "Anna", last_name: "Nowak", email: "anna@example.com" } }
 
     it "registers a reader" do
       expect { post_reader(valid_params) }.to change(Reader, :count).by(1)
 
       expect(response).to have_http_status(:created)
-      expect(json).to include("card_number" => "100001", "first_name" => "Anna",
+      expect(json["card_number"]).to match(/\A\d{6}\z/)
+      expect(json).to include("first_name" => "Anna",
                               "last_name" => "Nowak", "full_name" => "Anna Nowak", "email" => "anna@example.com")
       expect(json["id"]).to match(uuid_format)
     end
@@ -36,7 +37,7 @@ RSpec.describe "Readers", type: :request do
     end
 
     it "returns 422 naming first_name and last_name when only a full name is sent" do
-      post_reader(card_number: "100001", full_name: "Anna Nowak", email: "anna@example.com")
+      post_reader(full_name: "Anna Nowak", email: "anna@example.com")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")
@@ -59,13 +60,30 @@ RSpec.describe "Readers", type: :request do
       expect(json["id"]).not_to eq(supplied)
     end
 
-    it "returns 422 when the card number is taken" do
-      create(:reader, card_number: "100001")
-      post_reader(valid_params)
+    it "assigns card numbers in order starting at 100001" do
+      numbers = Array.new(3) do |n|
+        post_reader(valid_params.merge(email: "reader#{n}@example.com"))
+        response.parsed_body["card_number"]
+      end
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(json["error"]["code"]).to eq("validation_failed")
-      expect(json["error"]["details"]).to have_key("card_number")
+      expect(numbers).to eq(%w[100001 100002 100003])
+    end
+
+    it "ignores a client-supplied card number" do
+      post_reader(valid_params.merge(card_number: "123456"))
+
+      expect(response).to have_http_status(:created)
+      expect(json["card_number"]).to eq("100001")
+    end
+
+    it "returns 503 numbers_exhausted and creates nothing when all card numbers are used" do
+      NumberSequence.create!(name: "readers.card_number", last_value: 999_999)
+
+      expect { post_reader(valid_params) }.not_to change(Reader, :count)
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(json["error"]["code"]).to eq("numbers_exhausted")
+      expect(NumberSequence.find_by!(name: "readers.card_number").last_value).to eq(999_999)
     end
 
     it "returns 422 when the email is taken in a different case" do
@@ -77,49 +95,24 @@ RSpec.describe "Readers", type: :request do
       expect(json["error"]["details"]).to have_key("email")
     end
 
-    # Each race example makes validations pass, then lets the real unique index reject the insert.
-    describe "when a concurrent insert wins the unique index race" do
-      before do
-        allow(Reader).to receive(:create!) { |attrs| Reader.new(attrs).save!(validate: false) }
-      end
+    it "returns 422 for the email index when a concurrent insert wins the race" do
+      create(:reader, email: "anna@example.com")
+      allow(Reader).to receive(:create!) { |attrs| Reader.new(attrs).save!(validate: false) }
+      post_reader(valid_params)
 
-      it "returns 422 for the card number index" do
-        create(:reader, card_number: "100001")
-        post_reader(valid_params)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(json["error"]["code"]).to eq("validation_failed")
-        expect(json["error"]["details"].keys).to eq([ "card_number" ])
-      end
-
-      it "returns 422 for the email index" do
-        create(:reader, email: "anna@example.com")
-        post_reader(valid_params)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(json["error"]["code"]).to eq("validation_failed")
-        expect(json["error"]["details"].keys).to eq([ "email" ])
-      end
-
-      it "re-raises when the violated index is not mapped to a field" do
-        stub_const("ReadersController::UNIQUE_INDEX_FIELDS", {}.freeze)
-        create(:reader, email: "anna@example.com")
-
-        post_reader(valid_params)
-
-        expect(response).to have_http_status(:internal_server_error)
-        expect(json["error"]["details"]).to be_nil
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["error"]["code"]).to eq("validation_failed")
+      expect(json["error"]["details"].keys).to eq([ "email" ])
     end
 
-    %w[12345 12a456].each do |card_number|
-      it "returns 422 for card number #{card_number}" do
-        post_reader(valid_params.merge(card_number: card_number))
+    it "does not report a card number collision as an email problem" do
+      create(:reader, card_number: "100001")
+      NumberSequence.create!(name: "readers.card_number", last_value: 100_000)
 
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(json["error"]["code"]).to eq("validation_failed")
-        expect(json["error"]["details"]).to have_key("card_number")
-      end
+      post_reader(valid_params)
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(json["error"]["details"]).to be_nil
     end
 
     it "returns 422 for an invalid email" do
@@ -131,7 +124,7 @@ RSpec.describe "Readers", type: :request do
     end
 
     it "returns 422 naming each invalid field when first name is missing and email blank" do
-      post_reader(card_number: "100001", last_name: "Nowak", email: "")
+      post_reader(last_name: "Nowak", email: "")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")

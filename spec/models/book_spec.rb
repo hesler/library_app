@@ -10,32 +10,41 @@ RSpec.describe Book do
   end
 
   describe "serial_number" do
-    it "accepts six digits with leading zeros" do
-      expect(build(:book, serial_number: "000123")).to be_valid
+    it "is assigned on create, starting at 200001 and increasing" do
+      numbers = Array.new(3) { create(:book).serial_number }
+
+      expect(numbers).to eq(%w[200001 200002 200003])
     end
 
-    [ "12345", "1234567", "12a456", "", nil ].each do |value|
-      it "rejects #{value.inspect}" do
-        book = build(:book, serial_number: value)
+    it "is not reused after the book is deleted" do
+      create(:book)
+      last = create(:book)
+      last.destroy!
 
-        expect(book).not_to be_valid
-        expect(book.errors[:serial_number]).not_to be_empty
-      end
+      expect(create(:book).serial_number).to eq("200003")
     end
 
-    it "must be unique" do
+    it "keeps an explicitly assigned number (test-only path) without advancing the counter" do
+      expect(create(:book, serial_number: "000123").serial_number).to eq("000123")
+      expect(create(:book).serial_number).to eq("200001")
+    end
+
+    it "cannot be changed on update" do
+      book = create(:book)
+
+      expect { book.update!(serial_number: "999999") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect(book.reload.serial_number).to eq("200001")
+    end
+
+    it "is unique in the database" do
       create(:book, serial_number: "000123")
-      book = build(:book, serial_number: "000123")
 
-      expect(book).not_to be_valid
-      expect(book.errors[:serial_number]).to include("has already been taken")
+      expect { create(:book, serial_number: "000123") }.to raise_error(ActiveRecord::RecordNotUnique)
     end
 
-    it "is unique in the database too" do
-      create(:book, serial_number: "000123")
-
-      expect { build(:book, serial_number: "000123").save!(validate: false) }
-        .to raise_error(ActiveRecord::RecordNotUnique)
+    it "must have six digits in the database" do
+      expect { create(:book, serial_number: "12a456") }
+        .to raise_error(ActiveRecord::StatementInvalid, /books_serial_number_format/)
     end
   end
 

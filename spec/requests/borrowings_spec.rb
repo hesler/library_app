@@ -3,9 +3,9 @@ require "rails_helper"
 RSpec.describe "Borrowings", type: :request do
   let(:json) { response.parsed_body }
   let(:book) { create(:book) }
-  let!(:reader) { create(:reader, card_number: "100001") }
+  let!(:reader) { create(:reader) }
 
-  def borrow(book_id, params = { card_number: "100001" })
+  def borrow(book_id, params = { card_number: reader.card_number })
     post "/books/#{book_id}/borrow", params: params, as: :json
   end
 
@@ -19,7 +19,7 @@ RSpec.describe "Borrowings", type: :request do
       expect(json).to include("due_on" => "2026-02-09", "returned_at" => nil)
       expect(json["id"]).to be_present
       expect(json["borrowed_at"]).to be_present
-      expect(json["reader"]).to include("id" => reader.id, "card_number" => "100001",
+      expect(json["reader"]).to include("id" => reader.id, "card_number" => reader.card_number,
                                         "first_name" => reader.first_name, "last_name" => reader.last_name,
                                         "full_name" => reader.full_name, "email" => reader.email)
 
@@ -68,7 +68,7 @@ RSpec.describe "Borrowings", type: :request do
 
     it "lets a returned book be borrowed again and keeps both in the history" do
       create(:borrowing, :returned, book: book, reader: reader)
-      other = create(:reader, card_number: "100002")
+      other = create(:reader)
 
       borrow(book.id, { card_number: other.card_number })
       expect(response).to have_http_status(:created)
@@ -85,7 +85,7 @@ RSpec.describe "Borrowings", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json["returned_at"]).to be_present
-      expect(json["reader"]["card_number"]).to eq("100001")
+      expect(json["reader"]["card_number"]).to eq(reader.card_number)
 
       get "/books/#{book.id}"
       expect(response.parsed_body["status"]).to eq("available")

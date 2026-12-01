@@ -12,6 +12,11 @@ class ApplicationController < ActionController::API
     render_error :bad_request, "bad_request", error.message
   end
 
+  rescue_from NumberSequence::Exhausted do |error|
+    Rails.logger.error(error.message)
+    render_error :service_unavailable, "numbers_exhausted", "No more numbers can be assigned"
+  end
+
   private
 
   def render_error(status, code, message, details: nil)

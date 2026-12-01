@@ -101,6 +101,7 @@ module ConcurrencyHelper
       Borrowing.delete_all
       Book.delete_all
       Reader.delete_all
+      NumberSequence.delete_all
     end
   end
 

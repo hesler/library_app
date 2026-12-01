@@ -1,9 +1,4 @@
 class BooksController < ApplicationController
-  rescue_from ActiveRecord::RecordNotUnique do
-    render_error :unprocessable_content, "validation_failed", "Validation failed",
-                 details: { serial_number: [ "has already been taken" ] }
-  end
-
   rescue_from Books::AlreadyBorrowed do
     render_error :conflict, "book_already_borrowed", "Book is already borrowed"
   end
@@ -54,6 +49,6 @@ class BooksController < ApplicationController
   private
 
   def book_params
-    params.expect(book: [ :serial_number, :title, :author ])
+    params.expect(book: [ :title, :author ])
   end
 end
