@@ -115,7 +115,7 @@ RSpec.describe Borrowing do
           "returned_at" => nil,
           "reader" => borrowing.reader.as_json
         )
-        expect(json["reader"].keys).to contain_exactly("id", "card_number", "full_name", "email")
+        expect(json["reader"].keys).to contain_exactly("id", "card_number", "first_name", "last_name", "full_name", "email")
       end
     end
   end

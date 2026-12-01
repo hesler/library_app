@@ -5,7 +5,7 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
 ## Domain
 
 - `Book`: `serial_number` (unique, 6 digits), `title`, `author`. Has many `Borrowing`s.
-- `Reader`: `card_number` (unique, 6 digits), `full_name`, `email` (unique). Has many `Borrowing`s.
+- `Reader`: `card_number` (unique, 6 digits), `first_name`, `last_name`, `email` (unique); `full_name` is derived (`"first last"`). Has many `Borrowing`s.
 - `Borrowing`: `book`, `reader`, `borrowed_at`, `due_on` (borrowed_at + 30 days), `returned_at` (nil while borrowed), reminder timestamps. A book is borrowed iff it has a borrowing with `returned_at IS NULL`. The database enforces at most one open borrowing per book (partial unique index).
 
 ## Running

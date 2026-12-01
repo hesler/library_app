@@ -81,7 +81,8 @@ RSpec.describe Book do
       expect(borrowing.book.reload.as_json["current_borrowing"]).to eq(
         "borrowed_at" => borrowing.borrowed_at.as_json,
         "due_on" => borrowing.due_on.as_json,
-        "reader" => { "id" => reader.id, "card_number" => reader.card_number, "full_name" => reader.full_name }
+        "reader" => { "id" => reader.id, "card_number" => reader.card_number, "first_name" => reader.first_name,
+                      "last_name" => reader.last_name, "full_name" => reader.full_name }
       )
     end
 

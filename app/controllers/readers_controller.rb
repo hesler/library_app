@@ -27,7 +27,7 @@ class ReadersController < ApplicationController
   private
 
   def reader_params
-    params.expect(reader: [ :card_number, :full_name, :email ])
+    params.expect(reader: [ :card_number, :first_name, :last_name, :email ])
   end
 
   # The field comes from the violated index, found in the PG diagnostics or the message.

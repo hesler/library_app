@@ -12,7 +12,7 @@ class ReminderMailerPreview < ActionMailer::Preview
 
   def borrowing(due_on:)
     Borrowing.new(
-      reader: Reader.new(full_name: "Anna Nowak", email: "anna@example.com"),
+      reader: Reader.new(first_name: "Anna", last_name: "Nowak", email: "anna@example.com"),
       book: Book.new(title: "Dune"),
       borrowed_at: Time.current,
       due_on: due_on

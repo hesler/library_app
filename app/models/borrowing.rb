@@ -18,7 +18,7 @@ class Borrowing < ApplicationRecord
   scope :needing_due_reminder, ->(today) { open.where(due_reminder_sent_at: nil).where(due_on: ..today) }
 
   def as_json(options = {})
-    super({ only: %i[id borrowed_at due_on returned_at], include: { reader: { only: %i[id card_number full_name email] } } }.merge(options))
+    super({ only: %i[id borrowed_at due_on returned_at], include: { reader: { only: %i[id card_number first_name last_name email], methods: :full_name } } }.merge(options))
   end
 
   private

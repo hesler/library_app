@@ -75,7 +75,7 @@ curl -s -X POST http://localhost:3000/books \
   -d '{"book": {"serial_number": "200006", "title": "Hyperion", "author": "Dan Simmons"}}'
 curl -s -X POST http://localhost:3000/readers \
   -H 'Content-Type: application/json' \
-  -d '{"reader": {"card_number": "100004", "full_name": "Ewa Zielinska", "email": "ewa.zielinska@example.com"}}'
+  -d '{"reader": {"card_number": "100004", "first_name": "Ewa", "last_name": "Zielinska", "email": "ewa.zielinska@example.com"}}'
 ```
 
 ### Reminders
@@ -109,9 +109,9 @@ docker compose logs web | grep -A 8 'Email to:'
 | `DELETE /books/:id` | Delete a book that is not borrowed (history is deleted with it) | 204 |
 | `POST /books/:id/borrow` | Borrow: `{"card_number": "100001"}` | 201 |
 | `POST /books/:id/return` | Return the book | 200 |
-| `GET /readers` | List readers, ordered by card number | 200 |
-| `GET /readers/:id` | One reader | 200 |
-| `POST /readers` | Create a reader: `{"reader": {"card_number", "full_name", "email"}}` | 201 |
+| `GET /readers` | List readers, ordered by card number (each has `first_name`, `last_name` and the derived `full_name`) | 200 |
+| `GET /readers/:id` | One reader (`first_name`, `last_name`, `full_name`) | 200 |
+| `POST /readers` | Create a reader: `{"reader": {"card_number", "first_name", "last_name", "email"}}`; the response includes `first_name`, `last_name` and `full_name` (`full_name` is derived and cannot be sent) | 201 |
 
 ### Errors
 

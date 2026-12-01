@@ -44,14 +44,36 @@ RSpec.describe Reader do
     end
   end
 
-  describe "full_name" do
-    it "is required" do
-      [ nil, " " ].each do |value|
-        reader = build(:reader, full_name: value)
+  %i[first_name last_name].each do |name|
+    describe name.to_s do
+      it "is required" do
+        [ nil, " " ].each do |value|
+          reader = build(:reader, name => value)
 
-        expect(reader).not_to be_valid
-        expect(reader.errors[:full_name]).not_to be_empty
+          expect(reader).not_to be_valid
+          expect(reader.errors[name]).not_to be_empty
+        end
       end
+
+      it "is trimmed and has inner whitespace collapsed" do
+        expect(build(:reader, name => "  Anna   Maria ")[name]).to eq("Anna Maria")
+      end
+    end
+  end
+
+  describe "#full_name" do
+    it "joins the first and last name" do
+      expect(build(:reader, first_name: "Anna", last_name: "Nowak").full_name).to eq("Anna Nowak")
+    end
+
+    it "has no stray spaces when a part is nil or blank" do
+      expect(build(:reader, first_name: nil, last_name: "Nowak").full_name).to eq("Nowak")
+      expect(build(:reader, first_name: "Anna", last_name: " ").full_name).to eq("Anna")
+      expect(build(:reader, first_name: nil, last_name: nil).full_name).to eq("")
+    end
+
+    it "is not a column" do
+      expect(Reader.column_names).not_to include("full_name")
     end
   end
 
@@ -90,10 +112,12 @@ RSpec.describe Reader do
   end
 
   describe "#as_json" do
-    it "exposes only id, card_number, full_name and email" do
+    it "exposes id, card_number, the name fields and email" do
       reader = create(:reader)
 
-      expect(reader.as_json.keys).to contain_exactly("id", "card_number", "full_name", "email")
+      expect(reader.as_json.keys)
+        .to contain_exactly("id", "card_number", "first_name", "last_name", "full_name", "email")
+      expect(reader.as_json["full_name"]).to eq("Anna Nowak")
     end
   end
 end

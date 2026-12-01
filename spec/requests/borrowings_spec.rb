@@ -20,6 +20,7 @@ RSpec.describe "Borrowings", type: :request do
       expect(json["id"]).to be_present
       expect(json["borrowed_at"]).to be_present
       expect(json["reader"]).to include("id" => reader.id, "card_number" => "100001",
+                                        "first_name" => reader.first_name, "last_name" => reader.last_name,
                                         "full_name" => reader.full_name, "email" => reader.email)
 
       get "/books/#{book.id}"

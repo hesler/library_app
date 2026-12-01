@@ -2,12 +2,13 @@
 # looked up by their natural key (card_number / serial_number), never deleted.
 
 [
-  { card_number: "100001", full_name: "Anna Nowak", email: "anna.nowak@example.com" },
-  { card_number: "100002", full_name: "Jan Kowalski", email: "jan.kowalski@example.com" },
-  { card_number: "100003", full_name: "Maria Wisniewska", email: "maria.wisniewska@example.com" }
+  { card_number: "100001", first_name: "Anna", last_name: "Nowak", email: "anna.nowak@example.com" },
+  { card_number: "100002", first_name: "Jan", last_name: "Kowalski", email: "jan.kowalski@example.com" },
+  { card_number: "100003", first_name: "Maria", last_name: "Wisniewska", email: "maria.wisniewska@example.com" }
 ].each do |attrs|
   Reader.find_or_create_by!(card_number: attrs[:card_number]) do |reader|
-    reader.full_name = attrs[:full_name]
+    reader.first_name = attrs[:first_name]
+    reader.last_name = attrs[:last_name]
     reader.email = attrs[:email]
   end
 end
