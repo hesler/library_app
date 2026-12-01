@@ -16,15 +16,15 @@ class BooksController < ApplicationController
   end
 
   def index
-    render json: Book.includes(current_borrowing: :reader).order(:serial_number)
+    render json: Book.includes(current_borrowing: :reader).order(:serial_number).map { |book| BookSerializer.new(book) }
   end
 
   def show
-    render json: Book.includes(current_borrowing: :reader).find(params[:id]), history: true
+    render json: BookSerializer.new(Book.includes(current_borrowing: :reader).find(params[:id]), history: true)
   end
 
   def create
-    render json: Book.create!(book_params), status: :created
+    render json: BookSerializer.new(Book.create!(book_params)), status: :created
   end
 
   def destroy
@@ -39,11 +39,11 @@ class BooksController < ApplicationController
 
   def borrow
     borrowing = Books::Borrow.call(book: Book.find(params[:id]), card_number: params.expect(:card_number))
-    render json: borrowing, status: :created
+    render json: BorrowingSerializer.new(borrowing), status: :created
   end
 
   def return_book
-    render json: Books::Return.call(book: Book.find(params[:id]))
+    render json: BorrowingSerializer.new(Books::Return.call(book: Book.find(params[:id])))
   end
 
   private

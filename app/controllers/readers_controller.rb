@@ -10,15 +10,15 @@ class ReadersController < ApplicationController
   end
 
   def index
-    render json: Reader.order(:card_number)
+    render json: Reader.order(:card_number).map { |reader| ReaderSerializer.new(reader) }
   end
 
   def show
-    render json: Reader.find(params[:id])
+    render json: ReaderSerializer.new(Reader.find(params[:id]))
   end
 
   def create
-    render json: Reader.create!(reader_params), status: :created
+    render json: ReaderSerializer.new(Reader.create!(reader_params)), status: :created
   end
 
   private

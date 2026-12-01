@@ -49,3 +49,11 @@ How entries get here: during `/deliver`, review findings that are not fixed in t
 - Idea: make `NumberSequence.next` raise `last_value` to the current maximum of the target column when it finds a collision or a lower value, or add a rake task.
 - Touches: books, readers
 - Size: S
+
+## IMP-005: Request-level check that a book's current reader has no email
+- Status: open
+- Source: `json-serializers`, review
+- Why: the serializer spec guards the shape, but nothing at request level guards the controller wiring (a controller using the wrong serializer would expose the email).
+- Idea: assert that `current_borrowing.reader` has no `email` in the `GET /books` and `GET /books/:id` request specs. Not added in `json-serializers`, where `spec/requests` must stay unchanged.
+- Touches: books
+- Size: S
