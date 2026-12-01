@@ -21,7 +21,10 @@ module ConcurrencyHelper
 
   # The pool has `size` connections and the main thread holds one; never more than 4 workers.
   def workers
-    [ ActiveRecord::Base.connection_pool.size - 1, 4 ].min
+    count = [ ActiveRecord::Base.connection_pool.size - 1, 4 ].min
+    raise "connection pool too small for concurrency specs (need at least 3 connections)" if count < 2
+
+    count
   end
 
   # Runs the block on its own connection, in its own thread.
@@ -91,10 +94,14 @@ module ConcurrencyHelper
     parallel.map { |thread| result_of(thread) }
   end
 
+  # Bounded by a local lock_timeout so cleanup can never hang on a lock.
   def clean_tables
-    Borrowing.delete_all
-    Book.delete_all
-    Reader.delete_all
+    ActiveRecord::Base.transaction do
+      ActiveRecord::Base.connection.execute("SET LOCAL lock_timeout = '#{LOCK_TIMEOUT}'")
+      Borrowing.delete_all
+      Book.delete_all
+      Reader.delete_all
+    end
   end
 
   # Let threads still holding a lock finish, kill stragglers, then empty the tables so the

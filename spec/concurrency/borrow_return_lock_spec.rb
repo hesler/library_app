@@ -37,6 +37,9 @@ RSpec.describe "Book row lock in borrow and return", :concurrency do
       expect(Borrowing.where(book_id: book.id, returned_at: nil).count).to eq(1)
     end
 
+    # Guards against a failed borrow leaving the book stuck (lock or transaction leaked when it
+    # raises inside the locked block). It does not prove that `with_lock` exists; the examples
+    # above do.
     it "releases the lock when it raises inside it, so the next operation proceeds" do
       create(:borrowing, book: book, reader: reader)
 

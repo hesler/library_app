@@ -9,7 +9,7 @@
 | Jobs and mailers | `spec/jobs/`, `spec/mailers/` | Use `ActiveJob::TestHelper` / `travel_to` for dates |
 | Requests | `spec/requests/` | Main API tests: status, JSON body, side effects |
 | Seeds | `spec/db/` | Idempotency and validity of `db/seeds.rb` |
-| Concurrency | `spec/concurrency/` | Real row locks across threads; tagged `:concurrency`, non-transactional |
+| Concurrency | `spec/concurrency/` | Real row locks across threads; non-transactional; tagged `:concurrency` only for ad-hoc filtering (`bin/rspec --tag concurrency`) |
 
 ## Rules
 

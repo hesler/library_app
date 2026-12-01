@@ -12,7 +12,9 @@ Borrow, return and delete rely on a row lock on the book (`with_lock`) so that c
   - parallel borrows of one book give exactly one success;
   - parallel returns of one borrowed book give exactly one success;
   - delete versus borrow: a delete waits while a borrow holds the lock, then refuses (409) and keeps the book.
-- Document how to write such specs in `docs/testing.md`.
+- Add a shared helper `spec/support/concurrency_helper.rb` (non-transactional setup, per-thread connections, bounded waits, cleanup) and enable the `spec/support` glob in `spec/rails_helper.rb`.
+- Isolate test databases: `config/database.yml` (test section) reads `TEST_DB_SUFFIX` (empty by default), because these specs commit data and two rspec processes on one database corrupt each other. Documented in `AGENTS.md` and `docs/testing.md`, together with how to write such specs.
+- Tell the review agents (`.claude/agents/review-consistency.md`, `review-quality.md`) to run specs on their own database suffix.
 - Prove that the specs have teeth: with each `with_lock` removed in turn, the relevant specs fail.
 
 ## Capabilities
@@ -25,8 +27,8 @@ Borrow, return and delete rely on a row lock on the book (`with_lock`) so that c
 
 ## Impact
 
-- New files under `spec/concurrency/`; a short addition to `docs/testing.md`.
-- No application code, schema or API change. No new gems.
+- New files under `spec/concurrency/` and `spec/support/`; changes to test configuration (`config/database.yml` test section, `spec/rails_helper.rb`) and docs (`docs/testing.md`, `AGENTS.md`, the two review agent files).
+- No application code (`app/`), schema or API change. No new gems.
 - Suite time grows by a few seconds.
 
 ## Out of Scope
