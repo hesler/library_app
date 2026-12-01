@@ -2,15 +2,15 @@
 
 ## 1. Container-friendly production config
 
-- [ ] 1.1 `config/database.yml`: database host and production username/password from the environment (host empty by default so development and test are unchanged). Verify: `bin/ci` stays green and `RAILS_ENV=test bin/rails db:drop db:create db:schema:load && bin/rspec` passes.
-- [ ] 1.2 `config/environments/production.rb`: `force_ssl` / `assume_ssl` only when `FORCE_SSL=true`. Verify: a spec or a boot check shows `config.force_ssl` is false by default and true with the variable set (e.g. a subprocess `RAILS_ENV=production SECRET_KEY_BASE=x FORCE_SSL=true bin/rails runner`), and `bin/ci` is green.
+- [x] 1.1 `config/database.yml`: database host and production username/password from the environment (host empty by default so development and test are unchanged). Verify: `bin/ci` stays green and `RAILS_ENV=test bin/rails db:drop db:create db:schema:load && bin/rspec` passes.
+- [x] 1.2 `config/environments/production.rb`: `force_ssl` / `assume_ssl` only when `FORCE_SSL=true`. Verify: a spec or a boot check shows `config.force_ssl` is false by default and true with the variable set (e.g. a subprocess `RAILS_ENV=production SECRET_KEY_BASE=x FORCE_SSL=true bin/rails runner`), and `bin/ci` is green.
 
 ## 2. Compose stack
 
-- [ ] 2.1 `docker-compose.yml` with the `db` and `web` services, healthchecks, volume and environment from the design. Verify (needs Docker): from a clean state `docker compose up --build -d --wait` brings both services to healthy, `curl -i http://localhost:3000/up` returns 200.
-- [ ] 2.2 Fix whatever the first real build/run shows (Dockerfile, entrypoint, permissions). Verify: `docker compose down -v && docker compose up --build -d --wait` works from scratch, twice in a row.
-- [ ] 2.3 Verify behavior in the running stack: `/books` returns 5 available books and `/readers` 3 readers over plain HTTP without redirect; `docker compose restart` keeps a borrowing and does not duplicate the demo data; `down -v` then `up` resets it; start with the database slower than the app (`docker compose up` right after a `down -v`) works. Verify: the commands and their output are recorded in the task notes of the implementer's report.
-- [ ] 2.4 Verify reminders in the stack: `SolidQueue::RecurringTask` contains `due_reminders` (`docker compose exec web bin/rails runner ...`); create a borrowing due in three days, run `docker compose exec web bin/rails runner "DueRemindersJob.perform_now"`, and see the payload in `docker compose logs web`. Verify: output recorded in the report. If the scheduler does not start under `SOLID_QUEUE_IN_PUMA`, fix the config (or fall back to a worker service and update the design).
+- [x] 2.1 `docker-compose.yml` with the `db` and `web` services, healthchecks, volume and environment from the design. Verify (needs Docker): from a clean state `docker compose up --build -d --wait` brings both services to healthy, `curl -i http://localhost:3000/up` returns 200.
+- [x] 2.2 Fix whatever the first real build/run shows (Dockerfile, entrypoint, permissions). Verify: `docker compose down -v && docker compose up --build -d --wait` works from scratch, twice in a row.
+- [x] 2.3 Verify behavior in the running stack: `/books` returns 5 available books and `/readers` 3 readers over plain HTTP without redirect; `docker compose restart` keeps a borrowing and does not duplicate the demo data; `down -v` then `up` resets it; start with the database slower than the app (`docker compose up` right after a `down -v`) works. Verify: the commands and their output are recorded in the task notes of the implementer's report.
+- [x] 2.4 Verify reminders in the stack: `SolidQueue::RecurringTask` contains `due_reminders` (`docker compose exec web bin/rails runner ...`); create a borrowing due in three days, run `docker compose exec web bin/rails runner "DueRemindersJob.perform_now"`, and see the payload in `docker compose logs web`. Verify: output recorded in the report. If the scheduler does not start under `SOLID_QUEUE_IN_PUMA`, fix the config (or fall back to a worker service and update the design).
 
 ## 3. CI
 
