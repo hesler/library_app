@@ -26,6 +26,8 @@ Ruby 3.4 / Rails 8.1 (API mode), PostgreSQL, Solid Queue (recurring jobs), RSpec
 | Security | `bin/brakeman`, `bin/bundler-audit` |
 | Server | `bin/rails server` |
 
+Never run two rspec processes against the same test database: the concurrency specs commit data. To run in parallel (for example reviewers), give each process its own database: `TEST_DB_SUFFIX=_x RAILS_ENV=test bin/rails db:create db:schema:load && TEST_DB_SUFFIX=_x bin/rspec`, and drop it afterwards with `TEST_DB_SUFFIX=_x RAILS_ENV=test bin/rails db:drop`.
+
 A task is done only when `bin/ci` passes.
 
 ## Architecture

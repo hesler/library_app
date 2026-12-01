@@ -8,10 +8,10 @@ Borrow, return and delete rely on a row lock on the book (`with_lock`) so that c
 
 - Add multi-threaded specs, each thread on its own database connection, that exercise the real lock:
   - a held lock makes a concurrent borrow wait until it is released;
-  - the lock is released when the block raises;
+  - the lock is released when `Books::Borrow` raises inside it;
   - parallel borrows of one book give exactly one success;
   - parallel returns of one borrowed book give exactly one success;
-  - delete versus borrow in both orders: delete waits and then refuses (409) when the borrow holds the lock, and a borrow after a completed delete gets 404.
+  - delete versus borrow: a delete waits while a borrow holds the lock, then refuses (409) and keeps the book.
 - Document how to write such specs in `docs/testing.md`.
 - Prove that the specs have teeth: with each `with_lock` removed in turn, the relevant specs fail.
 

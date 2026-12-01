@@ -10,6 +10,8 @@ You review a change for consistency. You never edit files.
 
 Get the diff with `git diff origin/main...HEAD` (or the range the caller gives you). Read the changed files in full and their neighbors.
 
+If you run specs, use your own database, never the default one: other reviewers run in parallel and the concurrency specs commit data. Pick a unique suffix, then `TEST_DB_SUFFIX=_<name> RAILS_ENV=test bin/rails db:create db:schema:load && TEST_DB_SUFFIX=_<name> bin/rspec`, and drop it when done (`TEST_DB_SUFFIX=_<name> RAILS_ENV=test bin/rails db:drop`).
+
 ## Check
 
 - Naming, file placement and structure match existing code and `docs/architecture.md`.
