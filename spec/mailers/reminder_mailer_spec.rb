@@ -13,6 +13,7 @@ RSpec.describe ReminderMailer do
       mail = described_class.before_due(borrowing_due(Date.new(2026, 3, 13)))
 
       expect(mail.to).to eq([ "anna@example.com" ])
+      expect(mail[:from].decoded).to eq("Library <library@example.com>")
       expect(mail.subject).to eq("Reminder: \"Dune\" is due on 2026-03-13")
       expect(mail.body.encoded).to include("Dune", "2026-03-13")
     end
@@ -24,6 +25,7 @@ RSpec.describe ReminderMailer do
         mail = described_class.due(borrowing_due(Date.new(2026, 3, 13)))
 
         expect(mail.to).to eq([ "anna@example.com" ])
+        expect(mail[:from].decoded).to eq("Library <library@example.com>")
         expect(mail.subject).to eq("\"Dune\" is due today")
         expect(mail.body.encoded).to include("Dune", "due today")
       end

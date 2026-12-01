@@ -16,4 +16,4 @@ production:
 
   due_reminders:
     class: DueRemindersJob
-    schedule: every day at 8am
+    schedule: every day at 8am UTC

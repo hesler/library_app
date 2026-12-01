@@ -90,7 +90,7 @@ docker compose exec web bin/rails runner '
 docker compose exec web bin/rails runner 'DueRemindersJob.perform_later'
 ```
 
-The Solid Queue worker in the web container picks the job up within a few seconds (if the next command prints nothing, wait a moment and repeat it). Read the "email" (recipient, subject and body) in the container log:
+The Solid Queue worker in the web container picks the job up within a few seconds (if the next command prints nothing, wait a moment and repeat it). Read the "email" (recipient, sender, subject and body) in the container log:
 
 ```sh
 docker compose logs web | grep -A 8 'Email to:'
@@ -140,7 +140,7 @@ Validation errors (422) add `details` with the messages per field.
 - **Partial unique index plus row lock.** The database allows at most one open borrowing per book (unique index on `book_id` where `returned_at IS NULL`). Borrow, return and delete also lock the book row, so two concurrent requests get a clean `409` instead of a race.
 - **Business operations are service objects** (`Books::Borrow`, `Books::Return`); controllers stay thin and models hold the data rules. See [docs/architecture.md](docs/architecture.md).
 - **Catch-up reminders.** The job selects by state, not by "exactly three days from now": a reminder is sent for every open borrowing that is due within three days (or overdue) and has not been reminded yet, and the sent time is stored per reminder. A missed run is therefore made up on the next one, and each reminder is sent once.
-- **Log delivery.** Mail goes through a small Action Mailer delivery method that writes recipient, subject and body to the log (control characters are stripped so user input cannot forge log lines). Swapping in SMTP is a configuration change.
+- **Log delivery.** Mail goes through a small Action Mailer delivery method that writes sender, recipient, subject and body to the log (control characters are stripped so user input cannot forge log lines). Swapping in SMTP is a configuration change.
 - **Scheduler inside the web process.** `SOLID_QUEUE_IN_PUMA=true` runs Solid Queue in Puma, so `docker compose up` needs just two containers. Restarting the web container restarts the scheduler.
 
 ## Known limitations
