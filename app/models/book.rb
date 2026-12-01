@@ -29,7 +29,7 @@ class Book < ApplicationRecord
     {
       "borrowed_at" => current_borrowing.borrowed_at.as_json,
       "due_on" => current_borrowing.due_on.as_json,
-      "reader" => reader.as_json(only: %i[id card_number full_name])
+      "reader" => reader.as_json(only: %i[id card_number first_name last_name], methods: :full_name)
     }
   end
 

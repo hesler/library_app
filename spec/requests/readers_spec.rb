@@ -9,14 +9,14 @@ RSpec.describe "Readers", type: :request do
   end
 
   describe "POST /readers" do
-    let(:valid_params) { { card_number: "100001", full_name: "Anna Nowak", email: "anna@example.com" } }
+    let(:valid_params) { { card_number: "100001", first_name: "Anna", last_name: "Nowak", email: "anna@example.com" } }
 
     it "registers a reader" do
       expect { post_reader(valid_params) }.to change(Reader, :count).by(1)
 
       expect(response).to have_http_status(:created)
-      expect(json).to include("card_number" => "100001", "full_name" => "Anna Nowak",
-                              "email" => "anna@example.com")
+      expect(json).to include("card_number" => "100001", "first_name" => "Anna",
+                              "last_name" => "Nowak", "full_name" => "Anna Nowak", "email" => "anna@example.com")
       expect(json["id"]).to match(uuid_format)
     end
 
@@ -25,6 +25,29 @@ RSpec.describe "Readers", type: :request do
 
       expect(response).to have_http_status(:created)
       expect(json["email"]).to eq("anna@example.com")
+    end
+
+    it "normalizes the names" do
+      post_reader(valid_params.merge(first_name: "  Anna ", last_name: " Nowak   Kowalska "))
+
+      expect(response).to have_http_status(:created)
+      expect(json).to include("first_name" => "Anna", "last_name" => "Nowak Kowalska",
+                              "full_name" => "Anna Nowak Kowalska")
+    end
+
+    it "returns 422 naming first_name and last_name when only a full name is sent" do
+      post_reader({ card_number: "100001", full_name: "Anna Nowak", email: "anna@example.com" })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["error"]["code"]).to eq("validation_failed")
+      expect(json["error"]["details"].keys).to contain_exactly("first_name", "last_name")
+    end
+
+    it "returns 422 for a blank last name" do
+      post_reader(valid_params.merge(last_name: " "))
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["error"]["details"].keys).to contain_exactly("last_name")
     end
 
     it "ignores a client-supplied id" do
@@ -107,12 +130,12 @@ RSpec.describe "Readers", type: :request do
       expect(json["error"]["details"]).to have_key("email")
     end
 
-    it "returns 422 naming each invalid field when full name is missing and email blank" do
-      post_reader({ card_number: "100001", email: "" })
+    it "returns 422 naming each invalid field when first name is missing and email blank" do
+      post_reader({ card_number: "100001", last_name: "Nowak", email: "" })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")
-      expect(json["error"]["details"].keys).to contain_exactly("full_name", "email")
+      expect(json["error"]["details"].keys).to contain_exactly("first_name", "email")
     end
 
     it "returns 400 for an empty body" do
@@ -148,6 +171,7 @@ RSpec.describe "Readers", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json).to eq("id" => reader.id, "card_number" => reader.card_number,
+                         "first_name" => reader.first_name, "last_name" => reader.last_name,
                          "full_name" => reader.full_name, "email" => reader.email)
     end
 
