@@ -12,6 +12,8 @@ Get the diff with `git diff origin/main...HEAD` (or the range the caller gives y
 
 Authentication and authorization are intentionally out of scope for this app; do not report their absence.
 
+If you run specs, use your own database, never the default one: other reviewers run in parallel and the concurrency specs commit data. Pick a unique suffix, then `TEST_DB_SUFFIX=_<name> RAILS_ENV=test bin/rails db:create db:schema:load && TEST_DB_SUFFIX=_<name> bin/rspec`, and drop it when done (`TEST_DB_SUFFIX=_<name> RAILS_ENV=test bin/rails db:drop`).
+
 ## Check
 
 - Strong parameters and mass assignment; input validated before it reaches the database.
