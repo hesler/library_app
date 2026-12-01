@@ -27,11 +27,11 @@ How entries get here: during `/deliver`, review findings that are not fixed in t
 - Size: S
 
 ## IMP-002: Database check constraint for the serial number format
-- Status: open (partly done: reader card numbers)
+- Status: done (generated-numbers change)
 - Source: `books-crud`, review-quality (minor)
 - Why: the six-digit format is validated only in the model, so `insert_all` or `update_column` can store invalid values.
-- Idea: `check_constraint "serial_number ~ '^[0-9]{6}$'"` in a migration. The reader card number constraint was done in the `readers` change; only the books `serial_number` part remains.
-- Touches: books
+- Idea: `check_constraint "serial_number ~ '^[0-9]{6}$'"` in a migration. The reader card number constraint was done in the `readers` change; the books `serial_number` constraint came with the `generated-numbers` change, which also made the system assign both numbers.
+- Touches: books, readers, number_sequences
 - Size: S
 
 ## IMP-003: Length limits for title and author
