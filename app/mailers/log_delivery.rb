@@ -8,6 +8,7 @@ class LogDelivery
   def deliver!(mail)
     Rails.logger.info(
       "Email to: #{clean(Array(mail.to).join(', '))}\n" \
+      "From: #{clean(mail[:from]&.decoded)}\n" \
       "Subject: #{clean(mail.subject)}\n" \
       "Body:\n#{indent(mail.body.decoded)}"
     )

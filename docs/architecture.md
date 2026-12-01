@@ -27,7 +27,7 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
   - Selection (`today = Date.current`, UTC; scopes `Borrowing.needing_before_due_reminder(today)` and `needing_due_reminder(today)`): before-due = open, unsent, `today < due_on <= today + 3`; due = open, unsent, `due_on <= today`. A borrowing due today therefore only gets the due reminder, and a missed run is caught up on the next one (each reminder once).
   - Per borrowing: `with_lock`, re-check the scope (a book returned during the run is not mailed), `deliver_now`, set the timestamp. An error is logged and the loop continues; the timestamp stays unset, so the next run retries.
   - Semantics are at-least-once: if the process dies after delivery but before the timestamp is saved, the reader may get a duplicate.
-- `app/mailers/reminder_mailer.rb`: `before_due` and `due` (plain text). Nothing is sent to a mail server: the `:log` delivery method (`app/mailers/log_delivery.rb`, development and production) writes recipient, subject and body to the log; previews are in `spec/mailers/previews/` (`/rails/mailers` in development).
+- `app/mailers/reminder_mailer.rb`: `before_due` and `due` (plain text). Nothing is sent to a mail server: the `:log` delivery method (`app/mailers/log_delivery.rb`, development and production) writes sender, recipient, subject and body to the log (sender: `Library <library@example.com>`, set in `ApplicationMailer`); previews are in `spec/mailers/previews/` (`/rails/mailers` in development).
 - `app/controllers`: thin, JSON only.
 
 ## Error format
