@@ -1,0 +1,7 @@
+Hello <%= @borrowing.reader.full_name %>,
+
+<% if @due_today -%>
+"<%= @borrowing.book.title %>" is due today (<%= @borrowing.due_on %>). Please bring it back today.
+<% else -%>
+"<%= @borrowing.book.title %>" was due on <%= @borrowing.due_on %>. Please bring it back as soon as possible.
+<% end -%>

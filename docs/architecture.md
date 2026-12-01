@@ -18,8 +18,12 @@ Small Rails API. The goal is clarity for a reviewer, not a framework.
 - `app/services`: `Books::Borrow`, `Books::Return` (one public `call`, run under `book.with_lock`, raise domain errors defined in `app/services/books.rb`). `BooksController` maps them to JSON errors with `rescue_from`.
 - `Book#current_borrowing` (`has_one` open borrowing) drives `status` and the `current_borrowing` JSON; `GET /books` preloads it with the reader, `GET /books/:id` adds the full `borrowings` history (newest first).
 - Deleting a book takes the same row lock and is refused with `Books::Borrowed` while a borrowing is open; for a returned book the history goes with it (database cascade).
-- `app/jobs/due_reminders_job.rb`: runs daily (`config/recurring.yml`), sends reminders for borrowings due in 3 days and due today, skips returned ones, records what was sent so a re-run does not duplicate mails.
-- `app/mailers/reminder_mailer.rb`: payload is logged (delivery method `:logger` in production) and visible in the mailer preview.
+- `app/jobs/due_reminders_job.rb`: `DueRemindersJob` runs daily at 08:00 UTC (`config/recurring.yml`, `production` section, so only the Solid Queue scheduler runs it; elsewhere run it by hand: `bin/rails runner "DueRemindersJob.perform_now"`).
+  - Tracking: `borrowings.before_due_reminder_sent_at` and `borrowings.due_reminder_sent_at` (nullable, not in the API); a partial index on `due_on` where `returned_at IS NULL` serves the query.
+  - Selection (`today = Date.current`, UTC; scopes `Borrowing.needing_before_due_reminder(today)` and `needing_due_reminder(today)`): before-due = open, unsent, `today < due_on <= today + 3`; due = open, unsent, `due_on <= today`. A borrowing due today therefore only gets the due reminder, and a missed run is caught up on the next one (each reminder once).
+  - Per borrowing: `with_lock`, re-check the scope (a book returned during the run is not mailed), `deliver_now`, set the timestamp. An error is logged and the loop continues; the timestamp stays unset, so the next run retries.
+  - Semantics are at-least-once: if the process dies after delivery but before the timestamp is saved, the reader may get a duplicate.
+- `app/mailers/reminder_mailer.rb`: `before_due` and `due` (plain text). Nothing is sent to a mail server: the `:log` delivery method (`app/mailers/log_delivery.rb`, development and production) writes recipient, subject and body to the log; previews are in `spec/mailers/previews/` (`/rails/mailers` in development).
 - `app/controllers`: thin, JSON only.
 
 ## Error format

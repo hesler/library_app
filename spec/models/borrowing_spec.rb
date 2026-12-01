@@ -35,6 +35,50 @@ RSpec.describe Borrowing do
     end
   end
 
+  describe "reminder scopes" do
+    let(:today) { Date.new(2026, 3, 10) }
+
+    def borrowing_due_in(days, **attrs)
+      create(:borrowing, due_on: today + days, **attrs)
+    end
+
+    describe ".needing_before_due_reminder" do
+      it "returns open unsent borrowings due in 1 to 3 days" do
+        due_in3 = borrowing_due_in(3)
+        due_in1 = borrowing_due_in(1)
+        borrowing_due_in(4)
+        borrowing_due_in(0)
+        borrowing_due_in(-1)
+
+        expect(described_class.needing_before_due_reminder(today)).to contain_exactly(due_in3, due_in1)
+      end
+
+      it "skips returned and already reminded borrowings" do
+        borrowing_due_in(2, returned_at: Time.current)
+        borrowing_due_in(2, before_due_reminder_sent_at: Time.current)
+
+        expect(described_class.needing_before_due_reminder(today)).to be_empty
+      end
+    end
+
+    describe ".needing_due_reminder" do
+      it "returns open unsent borrowings due today or earlier" do
+        due_today = borrowing_due_in(0)
+        overdue = borrowing_due_in(-1)
+        borrowing_due_in(1)
+
+        expect(described_class.needing_due_reminder(today)).to contain_exactly(due_today, overdue)
+      end
+
+      it "skips returned and already reminded borrowings" do
+        borrowing_due_in(0, returned_at: Time.current)
+        borrowing_due_in(0, due_reminder_sent_at: Time.current)
+
+        expect(described_class.needing_due_reminder(today)).to be_empty
+      end
+    end
+  end
+
   describe "one open borrowing per book" do
     it "is enforced by the database" do
       book = create(:book)
