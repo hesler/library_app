@@ -17,5 +17,5 @@
 ## 4. Docs and equivalence
 
 - [x] 4.1 Describe `app/serializers` and the three reader shapes in `docs/architecture.md`. Verify: the text matches the code.
-- [ ] 4.2 Run the real-stack comparison against `origin/main` (worktree, separate databases, identical seed) for every endpoint (books index/show/create/borrow/return/delete, readers index/show/create, validation errors) and diff the response bodies; check the log for no new queries on `GET /books`. Verify: bodies are identical.
-- [ ] 4.3 Run `bin/ci` from a fresh test database (`RAILS_ENV=test bin/rails db:drop db:create db:schema:load`). Verify: green.
+- [x] 4.2 Run the real-stack comparison against `origin/main` (worktree, separate databases, identical seed) for every endpoint (books index/show/create/borrow/return/delete, readers index/show/create, validation errors) and diff the response bodies; check the log for no new queries on `GET /books`. Verify: bodies are identical.
+- [x] 4.3 Run `bin/ci` from a fresh test database (`RAILS_ENV=test bin/rails db:drop db:create db:schema:load`). Verify: green.
