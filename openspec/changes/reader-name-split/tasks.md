@@ -13,5 +13,5 @@
 
 ## 3. Docs and wrap-up
 
-- [ ] 3.1 Update README (the `POST /readers` example and the endpoint table; every README command touched must be run against the Docker stack, which has to be rebuilt so the migration runs on the existing demo database volume as well as on a fresh one) and `docs/architecture.md`. Verify: `docker compose up --build -d --wait` on a volume created BEFORE the change (start the old image, keep the volume, rebuild) migrates the demo readers to the new columns, `GET /readers` shows `first_name`, `last_name` and `full_name`; a fresh `down -v` start does too; then `docker compose down -v`.
-- [ ] 3.2 Run the full suite and linters from a fresh test database. Verify: `bin/ci` passes and the CI `docker` job stays green.
+- [x] 3.1 Update README (the `POST /readers` example and the endpoint table; every README command touched must be run against the Docker stack, which has to be rebuilt so the migration runs on the existing demo database volume as well as on a fresh one) and `docs/architecture.md`. Verify: `docker compose up --build -d --wait` on a volume created BEFORE the change (start the old image, keep the volume, rebuild) migrates the demo readers to the new columns, `GET /readers` shows `first_name`, `last_name` and `full_name`; a fresh `down -v` start does too; then `docker compose down -v`.
+- [x] 3.2 Run the full suite and linters from a fresh test database. Verify: `bin/ci` passes and the CI `docker` job stays green.
