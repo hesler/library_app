@@ -15,7 +15,7 @@ See `proposal.md` for scope.
 ## Goals / Non-Goals
 
 **Goals:**
-- `docker compose up` works from a clean checkout, offline of any manual step.
+- `docker compose up` works from a clean checkout, without any manual step.
 - The same image path is exercised by CI, so it cannot silently rot.
 
 **Non-Goals:**
@@ -27,7 +27,7 @@ See `proposal.md` for scope.
 - **Environment lives in `docker-compose.yml`**, no `.env` file: `RAILS_ENV=production` (from the image), `SECRET_KEY_BASE` (a clearly commented demo value), `DB_HOST=db`, `LIBRARY_APP_DATABASE_PASSWORD` (matching the db service), `SOLID_QUEUE_IN_PUMA=true`, `RAILS_LOG_TO_STDOUT` is already on in production.
   *Alternative:* `.env.example` the reviewer must copy. Rejected: violates "`docker compose up` just works".
 - **Database config:** `config/database.yml` default block gets `host: <%= ENV["DB_HOST"] %>` (empty locally, so development and test keep using the local socket) and production reads username and password from the environment with the current names as defaults. All four production databases share the primary's connection settings, as today.
-- **SSL toggle:** `config.force_ssl` and `config.assume_ssl` follow `ENV["FORCE_SSL"] == "true"` (default off). Not forcing SSL is the safe default for a demo with no TLS terminator; the toggle documents how to turn it back on.
+- **SSL toggle:** `config.force_ssl` and `config.assume_ssl` follow `ENV.fetch("FORCE_SSL", "true") != "false"`: production is secure by default and SSL is disabled only explicitly. `docker-compose.yml` sets `FORCE_SSL: "false"` (commented: the demo has no TLS terminator).
 - **Scheduler in Puma:** `SOLID_QUEUE_IN_PUMA=true` starts Solid Queue's supervisor inside the web process; with `recurring.yml` present it also starts the scheduler for the `due_reminders` entry. One container, no second command. To be confirmed in the real container: `SolidQueue::RecurringTask` contains `due_reminders`.
   *Alternative:* a separate `worker` service running `bin/jobs`. Rejected for a demo: more moving parts for no benefit.
 - **Entrypoint** stays: `db:prepare` runs when the command is the Rails server, which creates the databases, loads the schemas and, on the fresh primary database, the seeds. The `depends_on` healthcheck handles the database start-up delay.

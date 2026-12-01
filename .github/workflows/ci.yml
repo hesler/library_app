@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   scan_ruby:
     runs-on: ubuntu-latest
@@ -86,6 +89,7 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -107,6 +111,10 @@ jobs:
           readers=$(curl --fail --silent --show-error http://localhost:3000/readers | grep -o '"card_number"' | wc -l)
           test "$readers" -eq 3 || { echo "Expected 3 readers, got $readers"; exit 1; }
 
+      - name: Check that the scheduler registered the reminder job
+        run: |
+          docker compose exec -T web bin/rails runner 'abort("due_reminders not registered") unless SolidQueue::RecurringTask.exists?(key: "due_reminders")'
+
       - name: Check that the due-date reminder reaches the logs
         run: |
           # A borrowing due in three days (borrowed 27 days ago, 30-day loan).
@@ -119,7 +127,8 @@ jobs:
           docker compose exec -T web bin/rails runner 'DueRemindersJob.perform_later'
 
           for attempt in $(seq 1 30); do
-            if docker compose logs web | grep -q 'Subject: Reminder: "Solaris" is due on'; then
+            logs=$(docker compose logs web 2>&1)
+            if grep -q 'Subject: Reminder: "Solaris" is due on' <<<"$logs"; then
               echo "Reminder found in the logs"
               exit 0
             fi

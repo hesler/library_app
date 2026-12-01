@@ -14,7 +14,7 @@ docker compose up
 
 The first start builds the image, creates the databases and loads demo data (3 readers, 5 books). When the log shows the Puma server listening, the API is at `http://localhost:3000` (health check: `curl -i http://localhost:3000/up`).
 
-Stop it with Ctrl+C. To throw everything away, including the database, and start from the demo data again:
+Stop it with Ctrl+C (or `docker compose stop`); `docker compose start` (or `up` again) brings it back with your data, which lives in a named volume. To throw everything away, including the database, and start from the demo data again:
 
 ```sh
 docker compose down -v
@@ -96,7 +96,7 @@ The Solid Queue worker in the web container picks the job up within a few second
 docker compose logs web | grep -A 8 'Email to:'
 ```
 
-`DueRemindersJob.perform_now` runs the job in the `exec`ed process instead, so its output appears only in your terminal and not in `docker compose logs`. Running the job again does not send the same reminder twice.
+`DueRemindersJob.perform_now` runs the job in the `exec`ed process instead, so its output appears only in your terminal and not in `docker compose logs`. Running the job again does not send the same reminder twice. The log lines contain reader names and email addresses: fine for demo data, but personal data in logs would need care in a real deployment.
 
 ## API reference
 
@@ -131,7 +131,7 @@ Validation errors (422) add `details` with the messages per field.
 | `reader_not_found` | 404 | borrowing with an unknown card number |
 | `not_found` | 404 | unknown id or route |
 | `validation_failed` | 422 | invalid or duplicate book or reader (serial number, card number, email) |
-| `bad_request` | 400 | a required parameter is missing |
+| `bad_request` | 400 | a required parameter is missing or the request body is malformed |
 
 ## Design decisions
 
@@ -150,7 +150,7 @@ Validation errors (422) add `details` with the messages per field.
 - **Due dates are computed in UTC.** `Date.current` is the UTC date, so around midnight a reader in another time zone may see the due date shift by a day.
 - **Reminders are at-least-once.** If the process dies after the "email" is written but before the sent time is saved, the reminder is repeated.
 - **Deleting a returned book deletes its borrowing history.**
-- **Demo secrets are for the demo only.** `docker-compose.yml` contains a demo `SECRET_KEY_BASE` and database password. HTTPS is off by default; set `FORCE_SSL=true` behind a TLS terminator. A fresh database always gets the demo data.
+- **Demo secrets are for the demo only.** `docker-compose.yml` contains a demo `SECRET_KEY_BASE` and database password. In production HTTPS is forced by default; the compose demo turns it off with `FORCE_SSL=false` because it has no TLS terminator. A fresh database always gets the demo data.
 
 More ideas that were left out on purpose are in [docs/improvements.md](docs/improvements.md).
 

@@ -26,6 +26,9 @@ services:
       SECRET_KEY_BASE: demo_only_secret_key_base_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       DB_HOST: db
       LIBRARY_APP_DATABASE_PASSWORD: library_app_demo_password
+      # The demo has no TLS terminator, so it must answer plain HTTP. Production
+      # defaults to forcing SSL; this turns it off for the demo only.
+      FORCE_SSL: "false"
       # Run the Solid Queue scheduler (daily reminders) inside the web process.
       SOLID_QUEUE_IN_PUMA: "true"
     healthcheck:

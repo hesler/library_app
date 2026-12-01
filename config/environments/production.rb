@@ -18,9 +18,9 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # SSL is off by default so the app answers plain HTTP (docker compose demo, no TLS terminator).
-  # Set FORCE_SSL=true behind an SSL-terminating reverse proxy.
-  ssl = ENV["FORCE_SSL"] == "true"
+  # SSL is on unless explicitly disabled. The docker compose demo sets FORCE_SSL=false
+  # because it has no TLS terminator and must answer plain HTTP.
+  ssl = ENV.fetch("FORCE_SSL", "true") != "false"
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = ssl
