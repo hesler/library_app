@@ -80,11 +80,11 @@ A failure to send one reminder MUST NOT prevent the other reminders from being s
 - **AND** the first reminder is attempted again on the next run
 
 ### Requirement: Reminders are visible without real email
-The system SHALL NOT deliver reminders to any external mail server. Every reminder MUST be written to the application log with its recipient, subject and body, and in development the reminder emails MUST be viewable as mailer previews.
+The system SHALL NOT deliver reminders to any external mail server. Every reminder MUST be written to the application log with its sender, recipient, subject and body, and in development the reminder emails MUST be viewable as mailer previews.
 
 #### Scenario: Reminder payload is logged
 - **WHEN** a reminder is sent
-- **THEN** the application log contains the recipient address, the subject and the body of the email
+- **THEN** the application log contains the sender, the recipient address, the subject and the body of the email
 
 #### Scenario: Preview in development
 - **GIVEN** the application runs in development
@@ -98,3 +98,10 @@ The reminder job SHALL run automatically once a day at 08:00 UTC when the applic
 - **GIVEN** the application runs with its job scheduler
 - **WHEN** 08:00 UTC is reached
 - **THEN** the reminder job runs once
+
+### Requirement: Reminder sender
+Every reminder email SHALL be sent from the library's address, `Library <library@example.com>`, so that a reader can recognise who it comes from.
+
+#### Scenario: Sender of a reminder
+- **WHEN** a reminder is sent for a borrowed book
+- **THEN** the email's sender is `Library <library@example.com>`
