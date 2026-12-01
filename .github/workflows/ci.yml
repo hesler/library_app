@@ -83,3 +83,55 @@ jobs:
 
       - name: Run tests
         run: bin/rspec
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build and start the compose stack
+        run: docker compose up -d --build --wait
+
+      - name: Check the API over plain HTTP
+        run: |
+          curl --fail --silent --show-error http://localhost:3000/up > /dev/null
+
+          # Plain HTTP must not be redirected to HTTPS.
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/books)
+          test "$status" = "200" || { echo "GET /books returned $status, expected 200"; exit 1; }
+
+          books=$(curl --fail --silent --show-error http://localhost:3000/books | grep -o '"serial_number"' | wc -l)
+          test "$books" -eq 5 || { echo "Expected 5 books, got $books"; exit 1; }
+
+          readers=$(curl --fail --silent --show-error http://localhost:3000/readers | grep -o '"card_number"' | wc -l)
+          test "$readers" -eq 3 || { echo "Expected 3 readers, got $readers"; exit 1; }
+
+      - name: Check that the due-date reminder reaches the logs
+        run: |
+          # A borrowing due in three days (borrowed 27 days ago, 30-day loan).
+          docker compose exec -T web bin/rails runner '
+            Borrowing.create!(book: Book.find_by!(serial_number: "200002"),
+                              reader: Reader.find_by!(card_number: "100002"),
+                              borrowed_at: 27.days.ago)'
+
+          # perform_later is executed by the Solid Queue worker inside the web container.
+          docker compose exec -T web bin/rails runner 'DueRemindersJob.perform_later'
+
+          for attempt in $(seq 1 30); do
+            if docker compose logs web | grep -q 'Subject: Reminder: "Solaris" is due on'; then
+              echo "Reminder found in the logs"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Reminder not found in the logs"
+          exit 1
+
+      - name: Print compose logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

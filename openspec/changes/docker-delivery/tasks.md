@@ -14,10 +14,10 @@
 
 ## 3. CI
 
-- [ ] 3.1 Add the `docker` job to `.github/workflows/ci.yml` as designed (`up -d --build --wait`, curl checks for `/up`, `/books`, `/readers` including counts, logs on failure, `down -v`). Verify: the job passes on the pull request, and a deliberately broken check run locally (or the first failing push) shows it would fail.
+- [x] 3.1 Add the `docker` job to `.github/workflows/ci.yml` as designed (`up -d --build --wait`, curl checks for `/up`, `/books`, `/readers` including counts, logs on failure, `down -v`). Verify: the job passes on the pull request, and a deliberately broken check run locally (or the first failing push) shows it would fail.
 
 ## 4. Documentation
 
-- [ ] 4.1 Write `README.md` as designed, with every command verified against the running stack. Verify: the implementer copies each command from the README into a shell against the stack and they work as written.
-- [ ] 4.2 Add a short "Running" note to `docs/architecture.md` pointing to the README. Verify: the note is accurate.
-- [ ] 4.3 Run the full suite and linters. Verify: `bin/ci` passes.
+- [x] 4.1 Write `README.md` as designed, with every command verified against the running stack. Verify: the implementer copies each command from the README into a shell against the stack and they work as written.
+- [x] 4.2 Add a short "Running" note to `docs/architecture.md` pointing to the README. Verify: the note is accurate.
+- [x] 4.3 Run the full suite and linters. Verify: `bin/ci` passes.
