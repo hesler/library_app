@@ -13,8 +13,4 @@ class Reader < ApplicationRecord
   def full_name
     [ first_name, last_name ].compact_blank.join(" ")
   end
-
-  def as_json(options = {})
-    super({ only: %i[id card_number first_name last_name email], methods: :full_name }.merge(options))
-  end
 end

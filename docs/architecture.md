@@ -33,8 +33,13 @@ ON CONFLICT (name) DO UPDATE SET last_value = EXCLUDED.last_value;
 ## Layout
 
 - `app/models`: validations, associations, scopes (`Borrowing.open`).
+- `app/serializers`: one plain class per response shape (`initialize(record)`, `as_json(*)` returning a string-keyed hash; key order is part of the contract). Controllers pass an instance to `render json:`, collections are `records.map { |r| XSerializer.new(r) }`. Models have no `as_json` overrides.
+  - `ReaderSerializer`: full reader (`id, card_number, first_name, last_name, email, full_name`), used by `/readers` and as the `reader` inside a borrowing.
+  - `ReaderSummarySerializer`: the same without `email`, used for a book's `current_borrowing.reader`.
+  - `BorrowingSerializer`: `id, borrowed_at, due_on, returned_at, reader` (full reader); returned by borrow/return and used in the book history.
+  - `BookSerializer.new(book, history: false)`: `id, serial_number, title, author, status, current_borrowing` (`null` or `borrowed_at, due_on, reader` summary); `history: true` adds `borrowings`, newest first.
 - `app/services`: `Books::Borrow`, `Books::Return` (one public `call`, run under `book.with_lock`, raise domain errors defined in `app/services/books.rb`). `BooksController` maps them to JSON errors with `rescue_from`.
-- `Book#current_borrowing` (`has_one` open borrowing) drives `status` and the `current_borrowing` JSON; `GET /books` preloads it with the reader, `GET /books/:id` adds the full `borrowings` history (newest first).
+- `Book#current_borrowing` (`has_one` open borrowing) drives `status` and the `current_borrowing` in the response; `GET /books` preloads it with the reader, `GET /books/:id` adds the full `borrowings` history (newest first).
 - Deleting a book takes the same row lock and is refused with `Books::Borrowed` while a borrowing is open; for a returned book the history goes with it (database cascade).
 - `app/jobs/due_reminders_job.rb`: `DueRemindersJob` runs daily at 08:00 UTC (`config/recurring.yml`, `production` section, so only the Solid Queue scheduler runs it; elsewhere run it by hand: `bin/rails runner "DueRemindersJob.perform_now"`).
   - Tracking: `borrowings.before_due_reminder_sent_at` and `borrowings.due_reminder_sent_at` (nullable, not in the API); a partial index on `due_on` where `returned_at IS NULL` serves the query.

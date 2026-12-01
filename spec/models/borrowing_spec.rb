@@ -101,22 +101,4 @@ RSpec.describe Borrowing do
 
     expect { borrowing.book.destroy! }.to change(described_class, :count).by(-1)
   end
-
-  describe "#as_json" do
-    it "contains the borrowing data and the reader" do
-      travel_to Time.utc(2026, 1, 1, 12) do
-        borrowing = create(:borrowing)
-        json = borrowing.as_json
-
-        expect(json).to eq(
-          "id" => borrowing.id,
-          "borrowed_at" => borrowing.borrowed_at.as_json,
-          "due_on" => Date.new(2026, 1, 31).as_json,
-          "returned_at" => nil,
-          "reader" => borrowing.reader.as_json
-        )
-        expect(json["reader"].keys).to contain_exactly("id", "card_number", "first_name", "last_name", "full_name", "email")
-      end
-    end
-  end
 end

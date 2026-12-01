@@ -74,40 +74,4 @@ RSpec.describe Book do
       expect(book.reload.status).to eq("borrowed")
     end
   end
-
-  describe "#as_json" do
-    it "has a null current_borrowing and no history by default for an available book" do
-      json = create(:book).as_json
-
-      expect(json).to include("status" => "available", "current_borrowing" => nil)
-      expect(json).not_to have_key("borrowings")
-    end
-
-    it "shows the current borrowing with the reader" do
-      borrowing = create(:borrowing)
-      reader = borrowing.reader
-
-      expect(borrowing.book.reload.as_json["current_borrowing"]).to eq(
-        "borrowed_at" => borrowing.borrowed_at.as_json,
-        "due_on" => borrowing.due_on.as_json,
-        "reader" => { "id" => reader.id, "card_number" => reader.card_number, "first_name" => reader.first_name,
-                      "last_name" => reader.last_name, "full_name" => reader.full_name }
-      )
-    end
-
-    it "includes the history newest first when asked for details" do
-      book = create(:book)
-      old = create(:borrowing, :returned, book: book, borrowed_at: 10.days.ago)
-      current = create(:borrowing, book: book, borrowed_at: 1.day.ago)
-
-      history = book.reload.as_json(history: true)["borrowings"]
-
-      expect(history.pluck("id")).to eq([ current.id, old.id ])
-      expect(history.first["reader"]).to include("email" => current.reader.email)
-    end
-
-    it "has an empty history for a book never borrowed" do
-      expect(create(:book).as_json(history: true)["borrowings"]).to eq([])
-    end
-  end
 end

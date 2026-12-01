@@ -115,14 +115,4 @@ RSpec.describe Reader do
         .to raise_error(ActiveRecord::RecordNotUnique, /index_readers_on_email/)
     end
   end
-
-  describe "#as_json" do
-    it "exposes id, card_number, the name fields and email" do
-      reader = create(:reader)
-
-      expect(reader.as_json.keys)
-        .to contain_exactly("id", "card_number", "first_name", "last_name", "full_name", "email")
-      expect(reader.as_json["full_name"]).to eq("Anna Nowak")
-    end
-  end
 end
