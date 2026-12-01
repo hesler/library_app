@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["serial_number"], name: "index_books_on_serial_number", unique: true
+    t.check_constraint "serial_number::text ~ '^[0-9]{6}$'::text", name: "books_serial_number_format"
   end
 
   create_table "borrowings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -37,6 +38,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.index ["book_id"], name: "index_borrowings_one_open_per_book", unique: true, where: "(returned_at IS NULL)"
     t.index ["due_on"], name: "index_borrowings_open_on_due_on", where: "(returned_at IS NULL)"
     t.index ["reader_id"], name: "index_borrowings_on_reader_id"
+  end
+
+  create_table "number_sequences", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "last_value", null: false
+    t.index ["name"], name: "index_number_sequences_on_name", unique: true
   end
 
   create_table "readers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

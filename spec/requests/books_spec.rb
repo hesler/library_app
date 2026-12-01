@@ -9,15 +9,43 @@ RSpec.describe "Books", type: :request do
   end
 
   describe "POST /books" do
-    let(:valid_params) { { serial_number: "000123", title: "Dune", author: "Frank Herbert" } }
+    let(:valid_params) { { title: "Dune", author: "Frank Herbert" } }
 
     it "creates a book and reports it as available" do
       expect { post_book(valid_params) }.to change(Book, :count).by(1)
 
       expect(response).to have_http_status(:created)
-      expect(json).to include("serial_number" => "000123", "title" => "Dune",
-                              "author" => "Frank Herbert", "status" => "available")
+      expect(json).to include("title" => "Dune", "author" => "Frank Herbert", "status" => "available")
+      expect(json["serial_number"]).to match(/\A\d{6}\z/)
       expect(json["id"]).to match(uuid_format)
+    end
+
+    it "assigns serial numbers in order starting at 200001" do
+      numbers = Array.new(3) do
+        post_book(valid_params)
+        response.parsed_body["serial_number"]
+      end
+
+      expect(numbers).to eq(%w[200001 200002 200003])
+    end
+
+    it "does not reuse the serial number of a deleted book" do
+      2.times { post_book(valid_params) }
+      post_book(valid_params)
+      delete "/books/#{response.parsed_body['id']}"
+      expect(response).to have_http_status(:no_content)
+
+      post_book(valid_params)
+
+      expect(response.parsed_body["serial_number"]).to eq("200004")
+    end
+
+    it "ignores a client-supplied serial number" do
+      post_book(valid_params.merge(serial_number: "123456"))
+
+      expect(response).to have_http_status(:created)
+      expect(json["serial_number"]).to eq("200001")
+      expect(Book.pluck(:serial_number)).to eq([ "200001" ])
     end
 
     it "ignores a client-supplied id" do
@@ -29,35 +57,8 @@ RSpec.describe "Books", type: :request do
       expect(json["id"]).not_to eq(supplied)
     end
 
-    it "returns 422 when the serial number is taken" do
-      create(:book, serial_number: "000123")
-      post_book(valid_params)
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(json["error"]["code"]).to eq("validation_failed")
-      expect(json["error"]["details"]).to have_key("serial_number")
-    end
-
-    it "returns 422 when a concurrent insert wins the unique index race" do
-      allow(Book).to receive(:create!).and_raise(ActiveRecord::RecordNotUnique)
-      post_book(valid_params)
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(json["error"]["details"]).to have_key("serial_number")
-    end
-
-    %w[12345 12a456].each do |serial|
-      it "returns 422 for serial number #{serial}" do
-        post_book(valid_params.merge(serial_number: serial))
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(json["error"]["code"]).to eq("validation_failed")
-        expect(json["error"]["details"]).to have_key("serial_number")
-      end
-    end
-
     it "returns 422 naming each invalid field when title is missing and author blank" do
-      post_book({ serial_number: "000123", author: "" })
+      post_book({ author: "" })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]["code"]).to eq("validation_failed")

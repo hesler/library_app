@@ -10,36 +10,41 @@ RSpec.describe Reader do
   end
 
   describe "card_number" do
-    it "accepts six digits with leading zeros" do
-      expect(build(:reader, card_number: "000123")).to be_valid
+    it "is assigned on create, starting at 100001 and increasing" do
+      numbers = Array.new(3) { |n| create(:reader, email: "r#{n}@example.com").card_number }
+
+      expect(numbers).to eq(%w[100001 100002 100003])
     end
 
-    [ "12345", "1234567", "12a456", "", nil ].each do |value|
-      it "rejects #{value.inspect}" do
-        reader = build(:reader, card_number: value)
+    it "is not reused after the reader is deleted" do
+      create(:reader)
+      last = create(:reader)
+      last.destroy!
 
-        expect(reader).not_to be_valid
-        expect(reader.errors[:card_number]).not_to be_empty
-      end
+      expect(create(:reader).card_number).to eq("100003")
     end
 
-    it "must be unique" do
+    it "keeps an explicitly assigned number (test-only path) without advancing the counter" do
+      expect(create(:reader, card_number: "000123").card_number).to eq("000123")
+      expect(create(:reader).card_number).to eq("100001")
+    end
+
+    it "cannot be changed on update" do
+      reader = create(:reader)
+
+      expect { reader.update!(card_number: "999999") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect(reader.reload.card_number).to eq("100001")
+    end
+
+    it "is unique in the database" do
       create(:reader, card_number: "000123")
-      reader = build(:reader, card_number: "000123")
 
-      expect(reader).not_to be_valid
-      expect(reader.errors[:card_number]).to include("has already been taken")
-    end
-
-    it "is unique in the database too" do
-      create(:reader, card_number: "000123")
-
-      expect { build(:reader, card_number: "000123").save!(validate: false) }
+      expect { create(:reader, card_number: "000123") }
         .to raise_error(ActiveRecord::RecordNotUnique, /index_readers_on_card_number/)
     end
 
-    it "must have six digits in the database too" do
-      expect { build(:reader, card_number: "12a456").save!(validate: false) }
+    it "must have six digits in the database" do
+      expect { create(:reader, card_number: "12a456") }
         .to raise_error(ActiveRecord::StatementInvalid, /readers_card_number_format/)
     end
   end
