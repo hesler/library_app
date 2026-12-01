@@ -18,6 +18,8 @@ default: &default
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Empty by default, so development and test use the local socket.
+  host: <%= ENV["DB_HOST"] %>
 
 
 development:
@@ -88,7 +90,7 @@ production:
   primary: &primary_production
     <<: *default
     database: library_app_production
-    username: library_app
+    username: <%= ENV.fetch("LIBRARY_APP_DATABASE_USER", "library_app") %>
     password: <%= ENV["LIBRARY_APP_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
